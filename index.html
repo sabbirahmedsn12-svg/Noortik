@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NoorTik</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#fff;font-family:Arial,sans-serif;overflow-x:hidden;padding-bottom:80px}
+.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#1c1c1c;position:sticky;top:0;z-index:10}
+.top h1{font-size:24px;color:#FFD700}
+.back{cursor:pointer;color:#FFD700}
+.card{background:#1c1c1c;margin:12px;padding:16px;border-radius:16px}
+input,select{width:100%;padding:13px;border:1px solid #333;border-radius:12px;background:#2a2a2a;color:#fff;margin-bottom:12px;font-size:15px;outline:none}
+button{width:100%;padding:13px;border:none;border-radius:12px;background:#FFD700;color:#000;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px}
+button.secondary{background:#2a2a2a;color:#fff;border:1px solid #444}
+button:disabled{opacity:.6}
+.gold-btn{background:linear-gradient(135deg,#FFD700,#FFA500)}
+.avatar{width:46px;height:46px;border-radius:50%;background:#FFD700;color:#000;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.otp{display:flex;gap:10px;justify-content:center;margin:20px 0}
+.otp input{width:52px;height:52px;text-align:center;font-size:22px;padding:0}
+.profile-pic-wrap{text-align:center;margin:16px 0}
+.profile-pic-wrap img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #FFD700;background:#222}
+#feed{scroll-snap-type:y mandatory;overflow-y:auto;height:calc(100vh - 130px)}
+.video{background:#000;margin:0;border-radius:0;overflow:hidden;position:relative;height:calc(100vh - 130px);scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center}
+.video video{width:100%;height:calc(100vh - 260px)!important;object-fit:cover!important;background:#000;display:block}
+.thumb{height:calc(100vh - 260px);background:#000}
+.video .info{display:flex;align-items:center;gap:10px;padding:10px;background:#1c1c1c}
+.video-actions{display:flex;gap:12px;padding:10px;background:#1c1c1c}
+.action-btn{flex:1;background:#2a2a2a;padding:9px;border-radius:20px;text-align:center;font-size:13px;cursor:pointer}
+.action-btn.liked{color:#ff3b30}
+.comment-box{display:none;padding:8px;background:#1c1c1c;gap:6px}
+.comment-box input{margin:0;flex:1}.comment-box button{width:80px;margin:0;padding:10px}
+.comment-list{padding:0 12px 10px;background:#1c1c1c;font-size:13px;color:#ddd}
+.upload-preview{width:100%;max-height:300px;border-radius:12px;display:none;margin-bottom:10px;object-fit:cover}
+.progress-wrap{display:none;background:#2a2a2a;height:8px;border-radius:10px;overflow:hidden;margin:10px 0}
+.progress-bar{height:100%;width:0%;background:#FFD700;transition:width .2s}
+.loading-text{display:none;text-align:center;color:#FFD700;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:8px 0 12px;border-top:1px solid #222;z-index:100}
+.nav>div{text-align:center;font-size:12px;cursor:pointer;color:#aaa}
+.nav .icon{font-size:22px;display:block}
+.center-btn{width:52px;height:52px;background:#FFD700;border-radius:16px;color:#000;font-size:32px;display:flex;align-items:center;justify-content:center;margin-top:-26px;box-shadow:0 4px 15px rgba(255,215,0,.5)}
+.tiktok-profile{text-align:center;padding:20px 10px 10px}
+.big-avatar{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #FFD700;background:#222}
+.tiktok-profile h2{margin-top:8px}.username{color:#aaa;font-size:13px}
+.tiktok-stats{display:flex;justify-content:center;gap:36px;margin:16px 0;text-align:center}
+.tiktok-stats b{display:block;font-size:18px}.tiktok-stats span{font-size:12px;color:#aaa}
+.tiktok-btns{display:flex;gap:10px;padding:0 14px}.tiktok-btns button{margin:0}
+.tiktok-tabs{display:flex;border-top:1px solid #222;margin-top:14px}
+.tiktok-tabs div{flex:1;text-align:center;padding:12px;font-size:14px;color:#888;cursor:pointer}
+.tiktok-tabs div.active{color:#fff;border-bottom:2px solid #FFD700}
+.tiktok-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
+.tiktok-grid img,.tiktok-grid video{width:100%;height:140px;object-fit:cover;background:#111}
+.empty{grid-column:1/-1;text-align:center;color:#888;padding:30px}
+.chat{display:flex;gap:12px;align-items:center;background:#1c1c1c;padding:12px;border-radius:14px;margin:10px 0;cursor:pointer}
+.chat span{display:block;font-size:12px;color:#888}
+.chat-page{display:flex;flex-direction:column;height:calc(100vh - 70px)}
+.chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg-wrap{display:flex;flex-direction:column;max-width:75%}
+.msg-wrap.me{align-self:flex-end;align-items:flex-end}.msg-wrap.other{align-self:flex-start}
+.msg{background:#2a2a2a;padding:10px 12px;border-radius:14px;font-size:14px}
+.me .msg{background:#FFD700;color:#000}.msg img{max-width:200px;border-radius:10px;display:block}
+.msg-status{font-size:10px;color:#888;margin-top:2px}
+.chat-input-bar{display:flex;gap:8px;padding:10px;background:#1c1c1c;align-items:center}
+.chat-input-bar input{margin:0;flex:1}.chat-input-bar button{width:48px;margin:0;padding:12px;border-radius:50%}
+#tapSound{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#FFD700;color:#000;padding:10px 16px;border-radius:20px;font-size:13px;font-weight:800;z-index:999;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+#callScreen{position:fixed;inset:0;background:#000;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#callScreen img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #FFD700}
+#remoteVideo,#localVideo{width:100%;max-height:60vh;background:#111;display:none;object-fit:cover}
+#localVideo{position:absolute;bottom:100px;right:14px;width:110px;height:150px;border-radius:12px;border:2px solid #FFD700;z-index:5}
+</style></head>
+<body>
+<div id="tapSound" onclick="enableSound()">🔊 সাউন্ড চালু করতে এখানে চাপ দাও</div>
+<div id="callScreen" class="hidden">
+<img id="callPic" src=""><h2 id="callName">কল...</h2><p id="callStatus" style="color:#FFD700">কল যাইতেছে...</p><p id="callTimer" style="font-size:22px;font-weight:800">00:00</p>
+<video id="remoteVideo" autoplay playsinline></video>
+<video id="localVideo" autoplay playsinline muted></video>
+<div style="display:flex;gap:16px;margin-top:10px"><button id="acceptBtn" onclick="acceptCall()" style="width:70px;height:70px;border-radius:50%;background:#25D366;font-size:28px;margin:0" class="hidden">✅</button><button onclick="endCall(false)" style="width:70px;height:70px;border-radius:50%;background:#ff3b30;font-size:28px;margin:0">📞</button></div>
+</div>
+
+<!-- 1 LOGIN -->
+<div id="p1"><div class="top"><h1>NoorTik</h1></div>
+<div class="card" style="text-align:center"><h2 style="font-size:26px;margin-bottom:6px">👋 স্বাগতম NoorTik এ</h2><p style="color:#aaa;font-size:14px">ভিডিও দেখো • আপলোড করো • রিয়েল কল করো</p></div>
+<div class="card"><h3>📱 মোবাইল নাম্বার দাও</h3><input id="phoneInput" type="tel" placeholder="017XXXXXXXX" oninput="checkSaved()"><p id="savedMsg" style="color:#25D366;font-size:13px"></p><button onclick="goOTP()">➡️ Next</button></div></div>
+
+<!-- 2 OTP -->
+<div id="p2" class="hidden"><div class="top"><h1>NoorTik</h1><span class="back" onclick="showPage('p1')">← Back</span></div>
+<div class="card"><h2>OTP কোড দাও</h2><p id="showPhone" style="color:#aaa;font-size:13px"></p><div class="otp"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"></div><button onclick="verifyCode()">✅ Verify</button></div></div>
+
+<!-- 3 PROFILE SETUP -->
+<div id="p3" class="hidden"><div class="top"><h1>Profile</h1><span class="back" onclick="showPage('p1')">← Back</span></div>
+<div class="card"><div class="profile-pic-wrap"><img id="previewImg" src="https://ui-avatars.com/api/?name=N&background=FFD700&color=000&size=200"><br><br><label style="background:#2a2a2a;padding:10px 16px;border-radius:20px;cursor:pointer">📷 ছবি বদলাও<input type="file" accept="image/*" style="display:none" onchange="previewPhoto(event)"></label></div><input id="nameInput" placeholder="তোমার নাম লেখো..."><button onclick="saveProfile()">✅ Save & Start</button></div></div>
+<!-- 4 HOME - এখানে ডিলেট বাটন নাই -->
+<div id="p4" class="hidden">
+<div class="top"><h1>NoorTik</h1><span style="cursor:pointer" onclick="showPage('p7')">💬</span></div>
+<div id="feed"></div>
+</div>
+
+<!-- 5 UPLOAD -->
+<div id="p5" class="hidden">
+<div class="top"><h1>NoorTik</h1><span class="back" onclick="goBack('p4')">← Back</span></div>
+<div class="card"><h2>নতুন ভিডিও / ফটো দাও</h2>
+<label style="display:block;background:linear-gradient(135deg,#1c1c1c,#2a2a2a);border:2px dashed #FFD700;padding:26px;border-radius:14px;text-align:center;cursor:pointer;font-size:16px">📁 ফাইল বাছো (ভিডিও / ফটো)<br><span style="color:#FFD700;font-size:12px">🎬 ভিডিও ২ মিনিট পর্যন্ত দিতে পারবা</span><input type="file" accept="video/*,image/*" style="display:none" onchange="previewUpload(event)"></label>
+<video id="upVideo" controls class="upload-preview"></video>
+<img id="upImg" class="upload-preview">
+<input id="captionInput" placeholder="ক্যাপশন লেখো...">
+<div class="progress-wrap" id="progWrap"><div class="progress-bar" id="progBar"></div></div>
+<p class="loading-text" id="loadingText">আপলোড হইতেছে...</p>
+<button onclick="doUpload()" class="gold-btn">🚀 আপলোড করুন</button>
+<p style="color:#888;font-size:12px;text-align:center;margin-top:8px">🎬 ভিডিও ২ মিনিটের ভিতরে হইতে হইবো</p>
+</div></div>
+
+<!-- 6 MY PROFILE - ডিলেট খালি এখানে -->
+<div id="p6" class="hidden">
+<div class="tiktok-profile">
+<img id="myProfilePic" class="big-avatar" src="">
+<h2 id="myName">নাম</h2>
+<div class="username" id="myUsername">@user...</div>
+<div style="color:#aaa;font-size:13px" id="myPhone"></div>
+<div style="color:#FFD700;font-size:13px;margin-top:6px" id="myCallIdProfile"></div>
+<div class="tiktok-stats">
+<div><b id="myFollowing">0</b><span>Following</span></div>
+<div><b id="myFollowers">0</b><span>Followers</span></div>
+<div><b id="myLikes">0</b><span>Likes</span></div>
+</div>
+<div class="tiktok-btns"><button onclick="editMyProfile()">✏️ Edit Profile</button><button class="secondary" onclick="logout()">Logout</button></div>
+</div>
+<div class="tiktok-tabs"><div class="active" onclick="switchTab('mine',this)">🎬 ভিডিও</div><div onclick="switchTab('liked',this)">❤️ Liked</div></div>
+<div class="tiktok-grid" id="myGrid"></div>
+</div>
+
+<!-- 7 INBOX -->
+<div id="p7" class="hidden">
+<div class="top"><h1>Inbox</h1><span class="back" onclick="goBack('p4')">← Back</span></div>
+<div class="card" style="display:flex;gap:8px"><input id="callIdInput" placeholder="কল ID দাও - যেমন @user123456"><button style="width:110px;margin:0" onclick="callById()">📞 কল</button></div>
+<div class="card" style="display:flex;gap:8px"><input id="videoCallIdInput" placeholder="ভিডিও কল ID দাও"><button style="width:110px;margin:0" onclick="videoCallById()">📹 কল</button></div>
+<div style="padding:0 12px" id="inboxList"></div>
+</div>
+
+<!-- 8 CHAT -->
+<div id="p8" class="hidden">
+<div style="display:flex;align-items:center;gap:12px;padding:12px;background:#1c1c1c">
+<span onclick="goBack('p7')" style="font-size:22px;cursor:pointer">←</span>
+<div class="avatar" id="chatAvatar">S</div>
+<div style="flex:1"><b id="chatName">নাম</b><br><span id="chatIdShow" style="color:#FFD700;font-size:12px">@user...</span></div>
+<button onclick="callThisUser()" style="width:44px;margin:0;background:#25D366">📞</button>
+<button onclick="videoCallThisUser()" style="width:44px;margin:0">📹</button>
+</div>
+<div class="chat-page"><div class="chat-messages" id="chatMessages"></div>
+<div class="chat-input-bar">
+<label style="font-size:22px;cursor:pointer">📷<input type="file" accept="image/*" style="display:none" onchange="sendChatImage(event)"></label>
+<input id="chatInput" placeholder="মেসেজ লেখো..."><button onclick="sendMsg()">➤</button>
+</div></div>
+</div>
+
+<!-- 9 OTHER USER PROFILE -->
+<div id="p9" class="hidden">
+<div style="display:flex;align-items:center;gap:12px;padding:14px">
+<span onclick="goBack('p4')" style="font-size:22px;cursor:pointer">←</span>
+<img id="userBigPic" src="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #FFD700">
+<div style="flex:1">
+<div id="userProfileName" style="font-size:18px;font-weight:800">নাম</div>
+<div id="userProfileId" style="color:#FFD700;font-size:14px">@user...</div>
+<div id="userProfilePhone" style="color:#888;font-size:12px"></div>
+</div><span style="font-size:22px">⋮</span>
+</div>
+<div style="display:flex;gap:10px;padding:0 14px">
+<button id="followBtn" onclick="toggleFollow()" style="margin:0">+ Follow</button>
+<button class="secondary" onclick="messageThisUser()" style="margin:0">💬 মেসেজ</button>
+</div>
+<div style="padding:10px 14px 0;display:flex;gap:10px">
+<button onclick="callThisUser()" style="margin:0;background:#25D366;color:#fff">📞 রিয়েল কল</button>
+<button onclick="videoCallThisUser()" style="margin:0;background:#1c1c1c;color:#fff;border:1px solid #333">📹 রিয়েল ভিডিও কল</button>
+</div>
+<div class="tiktok-stats">
+<div><b>0</b><span>Following</span></div>
+<div><b>0</b><span>Followers</span></div>
+<div><b id="userLikes">0</b><span>Likes</span></div>
+</div>
+<div class="tiktok-grid" id="userVideos"></div>
+</div>
+
+<!-- NAV -->
+<div class="nav" id="mainNav" style="display:none">
+<div onclick="showPage('p4')"><span class="icon">🏠</span>Home</div>
+<div onclick="showPage('p7')"><span class="icon">💬</span>Inbox</div>
+<div onclick="showPage('p5')"><div class="center-btn">+</div></div>
+<div onclick="showPage('p6')"><span class="icon">👤</span>Profile</div>
+<div onclick="showPage('p4')"><span class="icon">▶️</span>Feed</div>
+</div>
+<script>
+const CLOUD_NAME = "d6nlunwu";
+const UPLOAD_PRESET = "chat_app";
+let myName="", myPhone="", myPic="", currentChat="", viewedUser=null, tempUploadFile=null, tempUploadType="video";
+let myVideos = JSON.parse(localStorage.getItem("noor_videos")||"[]");
+let chats = JSON.parse(localStorage.getItem("noor_chats")||"{}");
+let follows = JSON.parse(localStorage.getItem("noor_follows")||"[]");
+let peer=null, currentCall=null, callTimerInt=null, callSec=0, soundEnabled=false, currentPlaying=null, videoObserver=null;
+
+function makeId(phone){
+  let p = phone || myPhone || "";
+  if(!p) return "@user000000";
+  let d = p.replace(/\D/g,""); let h=0;
+  for(let i=0;i<d.length;i++){ h=(h*31+d.charCodeAt(i))%900000; }
+  return "@user"+(100000+h);
+}
+function getMyCallId(){ return makeId(myPhone).replace("@",""); }
+function getAvatar(name,pic){ if(pic) return '<img src="'+pic+'">'; return (name||"N").charAt(0); }
+function showPage(id){
+  ["p1","p2","p3","p4","p5","p6","p7","p8","p9"].forEach(p=>document.getElementById(p).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.getElementById("mainNav").style.display = (id=="p4"||id=="p6"||id=="p7")?"flex":"none";
+  if(id=="p4") renderFeed();
+  if(id=="p6") renderProfile();
+  if(id=="p7") renderInbox();
+  window.scrollTo(0,0);
+}
+function goBack(to){ showPage(to); }
+function checkSaved(){
+  let ph=document.getElementById("phoneInput").value.trim();
+  if(ph && localStorage.getItem("noor_phone_"+ph)) document.getElementById("savedMsg").innerText="✅ এই নাম্বারে আগের আইডি আছে: "+localStorage.getItem("noor_phone_"+ph);
+  else document.getElementById("savedMsg").innerText="";
+}
+function goOTP(){
+  let ph=document.getElementById("phoneInput").value.trim();
+  if(ph.length<10){ alert("সঠিক নাম্বার দাও"); return; }
+  myPhone=ph; document.getElementById("showPhone").innerText="কোড গেছে: "+ph+" (ডেমো: 52021435)";
+  showPage("p2");
+}
+function verifyCode(){
+  let code=[...document.querySelectorAll("#p2 .otp input")].map(i=>i.value).join("");
+  if(code!=="52021435"){ alert("ভুল কোড! ডেমো কোড 52021435"); return; }
+  let saved = localStorage.getItem("noor_phone_"+myPhone);
+  if(saved){ myName=localStorage.getItem("noor_name")||"User"; myPic=localStorage.getItem("noor_pic")||""; localStorage.setItem("noor_phone",myPhone); initPeer(); showPage("p4"); }
+  else showPage("p3");
+}
+function previewPhoto(e){
+  let f=e.target.files[0]; if(!f) return;
+  let r=new FileReader(); r.onload=()=>{ myPic=r.result; document.getElementById("previewImg").src=r.result; }; r.readAsDataURL(f);
+}
+function saveProfile(){
+  let n=document.getElementById("nameInput").value.trim();
+  if(!n){ alert("নাম লেখো"); return; }
+  myName=n; localStorage.setItem("noor_name",myName); localStorage.setItem("noor_phone",myPhone); localStorage.setItem("noor_pic",myPic||"");
+  localStorage.setItem("noor_phone_"+myPhone, makeId(myPhone));
+  initPeer(); showPage("p4");
+}
+function logout(){ localStorage.removeItem("noor_name"); localStorage.removeItem("noor_phone"); localStorage.removeItem("noor_pic"); location.reload(); }
+function editMyProfile(){ document.getElementById("nameInput").value=myName; document.getElementById("previewImg").src=myPic; showPage("p3"); }
+
+function previewUpload(e){
+  let f=e.target.files[0]; if(!f) return; tempUploadFile=f; tempUploadType=f.type.startsWith("video")?"video":"image";
+  let url=URL.createObjectURL(f);
+  if(tempUploadType=="video"){
+    document.getElementById("upVideo").src=url; document.getElementById("upVideo").style.display="block"; document.getElementById("upImg").style.display="none";
+    let chk=document.createElement("video"); chk.preload="metadata";
+    chk.onloadedmetadata=()=>{ if(chk.duration>120){ alert("⚠️ ভিডিওটা "+Math.floor(chk.duration)+" সেকেন্ড!\n২ মিনিট (120 সেকেন্ড) এর ভিতরে দাও"); tempUploadFile=null; document.getElementById("upVideo").style.display="none"; } };
+    chk.src=url;
+  } else { document.getElementById("upImg").src=url; document.getElementById("upImg").style.display="block"; document.getElementById("upVideo").style.display="none"; }
+}
+function uploadToCloudinary(file,onProgress){
+  return new Promise((resolve)=>{
+    let form=new FormData(); form.append("file",file); form.append("upload_preset",UPLOAD_PRESET);
+    let ep=file.type.startsWith("video")?"video":"image";
+    let xhr=new XMLHttpRequest(); xhr.open("POST","https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/"+ep+"/upload",true); xhr.timeout=180000;
+    xhr.upload.onprogress=e=>{ if(e.lengthComputable&&onProgress) onProgress(Math.round(e.loaded/e.total*100),e.loaded,e.total); };
+    xhr.onload=()=>{ try{ let d=JSON.parse(xhr.responseText); if(d.error){ alert("Cloudinary ভুল: "+d.error.message); resolve(""); } else resolve(d.secure_url||""); }catch(e){ resolve(""); } };
+    xhr.onerror=()=>resolve(""); xhr.ontimeout=()=>resolve("TIMEOUT"); xhr.send(form);
+  });
+}
+async function doUpload(){
+  if(!tempUploadFile){ alert("আগে ফাইল বাছো"); return; }
+  let sizeMB=(tempUploadFile.size/(1024*1024)).toFixed(1);
+  if(tempUploadFile.type.startsWith("video")&&tempUploadFile.size>80*1024*1024){ alert("ভিডিও বড়: "+sizeMB+" MB\n80MB এর নিচে দাও"); return; }
+  let btn=document.querySelector('#p5 button[onclick="doUpload()"]'); if(btn){ btn.disabled=true; btn.innerText="আপলোড হইতেছে..."; }
+  document.getElementById("progWrap").style.display="block"; document.getElementById("loadingText").style.display="block";
+  document.getElementById("progBar").style.width="0%"; document.getElementById("loadingText").innerText="শুরু... 0% ("+sizeMB+" MB)";
+  let url=await uploadToCloudinary(tempUploadFile,(pct,loaded,total)=>{ document.getElementById("progBar").style.width=pct+"%"; document.getElementById("loadingText").innerText="আপলোড... "+pct+"% ("+(loaded/(1024*1024)).toFixed(1)+" / "+(total/(1024*1024)).toFixed(1)+" MB)"; });
+  if(btn){ btn.disabled=false; btn.innerText="🚀 আপলোড করুন"; }
+  if(url=="TIMEOUT"){ alert("নেট স্লো / কাইটা গেছে। WiFi তে আবার ট্রাই করো"); document.getElementById("progWrap").style.display="none"; document.getElementById("loadingText").style.display="none"; return; }
+  if(!url){ alert("আপলোড হয় নাই। উপরে Cloudinary কী ভুল কইছে ঐটা দেখো।"); document.getElementById("progWrap").style.display="none"; document.getElementById("loadingText").style.display="none"; return; }
+  myVideos.unshift({url:url,type:tempUploadType,cap:document.getElementById("captionInput").value||"নতুন পোস্ট",name:myName,pic:myPic,phone:myPhone,likes:0,liked:false,comments:[]});
+  localStorage.setItem("noor_videos",JSON.stringify(myVideos));
+  document.getElementById("progBar").style.width="100%"; document.getElementById("loadingText").innerText="✅ হইছে!";
+  setTimeout(()=>{ document.getElementById("progWrap").style.display="none"; document.getElementById("loadingText").style.display="none"; alert("✅ আপলোড হইছে!"); showPage("p4"); },600);
+}
+
+function renderFeed(){
+  let feed=document.getElementById("feed");
+  if(myVideos.length==0){ feed.innerHTML='<div class="card" style="text-align:center">এখনো কোনো ভিডিও নাই<br><br><button onclick="showPage(\'p5\')">+ প্রথম ভিডিও দাও</button></div>'; return; }
+  feed.innerHTML=myVideos.map((v,i)=>{
+    let media=v.type=="video"?'<video src="'+v.url+'" loop playsinline preload="metadata" class="auto-video" onclick="toggleMute(this,event)" style="width:100%;background:#000;display:block"></video>':'<div class="thumb"><img src="'+v.url+'" style="width:100%;height:100%;object-fit:cover"></div>';
+    let isF=follows.includes(v.name);
+    return '<div class="video">'+media+'<div class="info" onclick="openUserProfile('+i+')"><div class="avatar">'+getAvatar(v.name,v.pic)+'</div><div><b>'+v.name+'</b><br><span style="color:#aaa;font-size:13px">'+v.cap+'</span></div><button style="width:auto;margin:0 0 0 auto;padding:8px 14px;font-size:13px;background:'+(isF?'#2a2a2a':'#FFD700')+';color:'+(isF?'#fff':'#000')+'" onclick="event.stopPropagation();toggleFollowByName(\''+v.name+'\')">'+(isF?'✓ Following':'+ Follow')+'</button></div><div class="video-actions"><div class="action-btn '+(v.liked?'liked':'')+'" onclick="likeVideo('+i+',this)">'+(v.liked?'❤️':'🤍')+' '+(v.likes||0)+'</div><div class="action-btn" onclick="toggleComment('+i+')">💬 কমেন্ট</div><div class="action-btn" onclick="shareVideo()">↗ শেয়ার</div></div><div class="comment-box" id="cb'+i+'"><input placeholder="কমেন্ট লেখো..." id="ci'+i+'"><button onclick="addComment('+i+')">পাঠাও</button></div><div class="comment-list">'+(v.comments||[]).map(c=>'<div>💬 '+c+'</div>').join('')+'</div></div>';
+  }).join('');
+  setupAutoVideo();
+}
+function deleteVideo(i){
+  if(myVideos[i].phone && myVideos[i].phone !== myPhone){ alert("এইটা তোমার ভিডিও না, ডিলেট করতে পারবা না"); return; }
+  if(!confirm("এই ভিডিওটা কি সত্যি ডিলেট করবা?")) return;
+  myVideos.splice(i,1); localStorage.setItem("noor_videos",JSON.stringify(myVideos));
+  renderFeed(); renderProfile(); alert("✅ ডিলেট হইছে");
+}
+function setupAutoVideo(){
+  if(videoObserver) videoObserver.disconnect();
+  document.querySelectorAll(".auto-video").forEach(v=>{ v.pause(); v.muted=true; });
+  videoObserver=new IntersectionObserver(es=>{
+    es.forEach(en=>{
+      let vid=en.target;
+      if(en.isIntersecting){
+        document.querySelectorAll(".auto-video").forEach(o=>{ if(o!==vid){ o.pause(); o.muted=true; } });
+        playWithSound(vid);
+      } else { vid.pause(); vid.muted=true; }
+    });
+  },{threshold:0.7});
+  document.querySelectorAll(".auto-video").forEach(v=>videoObserver.observe(v));
+}
+function playWithSound(vid){
+  document.querySelectorAll(".auto-video").forEach(o=>{ if(o!==vid){ o.pause(); } });
+  vid.muted=true; vid.play().catch(()=>{});
+  if(soundEnabled){ vid.muted=false; }
+  currentPlaying=vid;
+}
+function toggleMute(vid,e){ if(e) e.stopPropagation(); soundEnabled=!soundEnabled; vid.muted=!soundEnabled; if(soundEnabled) document.getElementById("tapSound").classList.add("hidden"); }
+function enableSound(){ soundEnabled=true; if(currentPlaying) currentPlaying.muted=false; document.getElementById("tapSound").classList.add("hidden"); }
+function likeVideo(i){ myVideos[i].liked=!myVideos[i].liked; myVideos[i].likes=(myVideos[i].likes||0)+(myVideos[i].liked?1:-1); localStorage.setItem("noor_videos",JSON.stringify(myVideos)); renderFeed(); }
+function toggleComment(i){ let b=document.getElementById("cb"+i); b.style.display=b.style.display=="block"?"none":"block"; }
+function addComment(i){ let v=document.getElementById("ci"+i).value.trim(); if(!v) return; myVideos[i].comments=myVideos[i].comments||[]; myVideos[i].comments.push(myName+": "+v); localStorage.setItem("noor_videos",JSON.stringify(myVideos)); renderFeed(); }
+function shareVideo(){ alert("লিংক কপি হইছে!"); }
+  function isFollowing(n){ return follows.includes(n); }
+function toggleFollowByName(name){
+  if(name==myName){ alert("নিজেরে ফলো দেওয়া যাইবো না"); return; }
+  if(isFollowing(name)) follows=follows.filter(n=>n!=name); else { follows.push(name); alert("✅ "+name+" কে Follow করলা"); }
+  localStorage.setItem("noor_follows",JSON.stringify(follows)); renderFeed();
+}
+function toggleFollow(){ if(!viewedUser) return; toggleFollowByName(viewedUser.name); updateFollowBtn(); }
+function updateFollowBtn(){ let btn=document.getElementById("followBtn"); if(!btn||!viewedUser) return; if(isFollowing(viewedUser.name)){ btn.innerText="✓ Following"; btn.style.background="#2a2a2a"; btn.style.color="#fff"; } else { btn.innerText="+ Follow"; btn.style.background="#FFD700"; btn.style.color="#000"; } }
+
+function openUserProfile(i){
+  let v=myVideos[i]; viewedUser=v;
+  document.getElementById("userBigPic").src=v.pic||"https://ui-avatars.com/api/?name="+encodeURIComponent(v.name)+"&background=FFD700&color=000&size=200";
+  document.getElementById("userProfileName").innerText=v.name; document.getElementById("userProfileId").innerText=makeId(v.phone||myPhone); document.getElementById("userProfilePhone").innerText=v.phone||myPhone;
+  document.getElementById("userLikes").innerText=myVideos.filter(x=>x.name==v.name).reduce((s,x)=>s+(x.likes||0),0);
+  document.getElementById("userVideos").innerHTML=myVideos.filter(x=>x.name==v.name).map(x=>x.type=="video"?'<video src="'+x.url+'" controls muted playsinline style="width:100%;height:140px;object-fit:cover;background:#000"></video>':'<img src="'+x.url+'">').join('')||'<div class="empty">কোনো ভিডিও নাই</div>';
+  showPage("p9"); setTimeout(updateFollowBtn,50);
+}
+function messageThisUser(){ if(viewedUser) openChat(viewedUser.name); }
+function renderInbox(){
+  let box=document.getElementById("inboxList"); let names=Object.keys(chats);
+  myVideos.forEach(v=>{ if(!names.includes(v.name)) names.push(v.name); });
+  if(myVideos.length>0&&!names.includes(myName)) names.unshift(myName);
+  box.innerHTML=names.map(n=>'<div class="chat" onclick="openChat(\''+n+'\')"><div class="avatar">'+getAvatar(n,n==myName?myPic:"")+'</div><div><b>'+n+'</b><span>ID: '+makeId(n==myName?myPhone:"")+' • চাপ দিয়া মেসেজ করো</span></div></div>').join('');
+}
+function renderProfile(){
+  document.getElementById("myProfilePic").src=myPic||"https://ui-avatars.com/api/?name="+encodeURIComponent(myName||"N")+"&background=FFD700&color=000&size=200";
+  document.getElementById("myName").innerText=myName; document.getElementById("myUsername").innerText=makeId(myPhone); document.getElementById("myPhone").innerText=myPhone;
+  document.getElementById("myCallIdProfile").innerText="📞 কল ID: "+getMyCallId();
+  document.getElementById("myFollowers").innerText=0; document.getElementById("myFollowing").innerText=follows.length;
+  document.getElementById("myLikes").innerText=myVideos.reduce((s,x)=>s+(x.likes||0),0);
+  let show=window.currentTab=="liked"?myVideos.filter(x=>x.liked):myVideos;
+  document.getElementById("myGrid").innerHTML=show.map((x)=>{
+    let realIdx=myVideos.indexOf(x);
+    let del='<button onclick="deleteVideo('+realIdx+')" style="position:absolute;top:4px;right:4px;width:28px;height:28px;padding:0;margin:0;background:#ff3b30;border-radius:50%;font-size:13px;z-index:5">🗑️</button>';
+    let m=x.type=="video"?'<video src="'+x.url+'" muted playsinline style="width:100%;height:140px;object-fit:cover"></video>':'<img src="'+x.url+'" style="width:100%;height:140px;object-fit:cover">';
+    return '<div style="position:relative">'+del+m+'</div>';
+  }).join('')||'<div class="empty">এখনো কোনো ভিডিও নাই</div>';
+}
+function switchTab(tab,el){ window.currentTab=tab; document.querySelectorAll(".tiktok-tabs div").forEach(d=>d.classList.remove("active")); el.classList.add("active"); renderProfile(); }
+function openChat(name){
+  currentChat=name; if(!chats[currentChat]) chats[currentChat]=[];
+  document.getElementById("chatName").innerText=name; document.getElementById("chatIdShow").innerText=makeId(name==myName?myPhone:""); document.getElementById("chatAvatar").innerText=name.charAt(0);
+  showPage("p8"); renderChat();
+}
+function renderChat(){
+  let box=document.getElementById("chatMessages"); let list=chats[currentChat]||[];
+  box.innerHTML=list.map(m=>{ if(m.img) return '<div class="msg-wrap '+(m.me?'me':'other')+'"><div class="msg"><img src="'+m.img+'"></div><div class="msg-status">'+(m.me?(m.seen?'✓✓ Seen':'✓ Sent'):'')+'</div></div>'; return '<div class="msg-wrap '+(m.me?'me':'other')+'"><div class="msg">'+m.text+'</div><div class="msg-status">'+(m.me?(m.seen?'✓✓ Seen':'✓ Sent'):'')+'</div></div>'; }).join('');
+  box.scrollTop=box.scrollHeight; list.forEach(m=>{ if(m.me) m.seen=true; }); localStorage.setItem("noor_chats",JSON.stringify(chats));
+}
+function sendMsg(){ let inp=document.getElementById("chatInput"); let t=inp.value.trim(); if(!t) return; if(!chats[currentChat]) chats[currentChat]=[]; chats[currentChat].push({text:t,me:true,seen:false}); localStorage.setItem("noor_chats",JSON.stringify(chats)); inp.value=""; renderChat(); setTimeout(()=>{ chats[currentChat].forEach(m=>{if(m.me) m.seen=true;}); localStorage.setItem("noor_chats",JSON.stringify(chats)); renderChat(); },1200); }
+async function sendChatImage(e){ let f=e.target.files[0]; if(!f) return; let url=await uploadToCloudinary(f); if(!url) return; if(!chats[currentChat]) chats[currentChat]=[]; chats[currentChat].push({img:url,me:true,seen:false}); localStorage.setItem("noor_chats",JSON.stringify(chats)); renderChat(); }
+document.getElementById("chatInput").addEventListener("keypress",e=>{ if(e.key=="Enter") sendMsg(); });
+document.querySelectorAll("#p2 .otp input").forEach((inp,idx,arr)=>{ inp.addEventListener("input",()=>{ if(inp.value&&idx<arr.length-1) arr[idx+1].focus(); }); });
+document.addEventListener("pointerdown",()=>{ if(!soundEnabled&&!document.getElementById("p4").classList.contains("hidden")) enableSound(); },{passive:true});
+
+function initPeer(){
+  if(peer) return;
+  try{
+    peer=new Peer(getMyCallId());
+    peer.on("open",id=>{ console.log("Peer open",id); });
+    peer.on("call",call=>{
+      currentCall=call; document.getElementById("callScreen").classList.remove("hidden");
+      document.getElementById("callName").innerText="কল আসতেছে..."; document.getElementById("callStatus").innerText="কেউ কল দিছে";
+      document.getElementById("acceptBtn").classList.remove("hidden"); document.getElementById("callTimer").innerText="00:00";
+      document.getElementById("callPic").src="https://ui-avatars.com/api/?name=Call&background=FFD700&color=000&size=200";
+    });
+    peer.on("error",e=>{ console.log("Peer error",e); });
+  }catch(e){ console.log(e); }
+}
+function acceptCall(){
+  document.getElementById("acceptBtn").classList.add("hidden");
+  navigator.mediaDevices.getUserMedia({audio:true,video:false}).then(stream=>{ currentCall.answer(stream); setupCall(stream); }).catch(()=>{ alert("মাইক Allow করো"); endCall(true); });
+}
+function startCallTo(peerId,isVideo){
+  if(!peerId){ alert("আগে ID দাও"); return; }
+  navigator.mediaDevices.getUserMedia({audio:true,video:isVideo}).then(stream=>{
+    document.getElementById("localVideo").srcObject=stream; if(isVideo) document.getElementById("localVideo").style.display="block";
+    let call=peer.call(peerId,stream); currentCall=call; setupCall(stream);
+    document.getElementById("callScreen").classList.remove("hidden"); document.getElementById("callName").innerText=peerId; document.getElementById("callStatus").innerText="কল যাইতেছে...";
+  }).catch(()=>alert("মাইক / ক্যামেরা Allow করো"));
+}
+function setupCall(myStream){
+  document.getElementById("callScreen").classList.remove("hidden");
+  currentCall.on("stream",remote=>{ document.getElementById("remoteVideo").srcObject=remote; if(remote.getVideoTracks().length>0) document.getElementById("remoteVideo").style.display="block"; document.getElementById("callStatus").innerText="কথা হইতেছে..."; startTimer(); });
+  currentCall.on("close",()=>endCall(true)); currentCall.on("error",()=>endCall(true));
+}
+function startTimer(){ callSec=0; clearInterval(callTimerInt); callTimerInt=setInterval(()=>{ callSec++; let m=String(Math.floor(callSec/60)).padStart(2,"0"); let s=String(callSec%60).padStart(2,"0"); document.getElementById("callTimer").innerText=m+":"+s; },1000); }
+function endCall(silent){ clearInterval(callTimerInt); if(currentCall) try{currentCall.close();}catch(e){} currentCall=null; document.getElementById("callScreen").classList.add("hidden"); document.getElementById("remoteVideo").style.display="none"; document.getElementById("localVideo").style.display="none"; document.getElementById("acceptBtn").classList.add("hidden"); if(!silent) alert("কল শেষ"); }
+function callById(){ let id=document.getElementById("callIdInput").value.trim().replace("@",""); if(!id) return alert("ID দাও"); startCallTo(id,false); }
+function videoCallById(){ let id=document.getElementById("videoCallIdInput").value.trim().replace("@",""); if(!id) return alert("ID দাও"); startCallTo(id,true); }
+function callThisUser(){ if(viewedUser) startCallTo(makeId(viewedUser.phone||myPhone).replace("@",""),false); else if(currentChat) startCallTo(makeId(currentChat==myName?myPhone:"").replace("@",""),false); }
+function videoCallThisUser(){ if(viewedUser) startCallTo(makeId(viewedUser.phone||myPhone).replace("@",""),true); else if(currentChat) startCallTo(makeId(currentChat==myName?myPhone:"").replace("@",""),true); }
+
+if(localStorage.getItem("noor_name")&&localStorage.getItem("noor_phone")){
+  myName=localStorage.getItem("noor_name"); myPic=localStorage.getItem("noor_pic")||""; myPhone=localStorage.getItem("noor_phone");
+  initPeer(); showPage("p4");
+}
+</script>
+</body>
+</html>
