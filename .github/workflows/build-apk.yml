@@ -24,12 +24,19 @@ jobs:
 
       - name: Install Capacitor
         run: |
+          mkdir -p www
+          cp index.html www/index.html || true
+          cp -r assets www/ 2>/dev/null || true
+          cp -r css www/ 2>/dev/null || true
+          cp -r js www/ 2>/dev/null || true
+          cp -r *.css www/ 2>/dev/null || true
+          cp -r *.js www/ 2>/dev/null || true
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npm install @capacitor/push-notifications
-          npx cap init Noortik com.noortik.app --web-dir=.
+          npx cap init Noortik com.noortik.app --web-dir=www
           npx cap add android
-          npx cap copy android
+          npx cap sync android
 
       - name: Add Permissions
         run: |
