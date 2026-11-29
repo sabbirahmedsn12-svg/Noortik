@@ -787,12 +787,10 @@ function endCall(notify){  callMuted = false;
   if(rv.srcObject){ rv.srcObject.getTracks().forEach(t=>t.stop()); rv.srcObject=null; }
 }
 function toggleCallMute(){
-  callMuted=!callMuted;
-  let lv=document.getElementById("localVideo");
-  if(lv.srcObject){ lv.srcObject.getAudioTracks().forEach(t=>t.enabled=!callMuted); }
-  // alert আর দিও না, খালি বাটন বদলাও
+  callMuted = !callMuted;
+  if(window.myStream){ window.myStream.getAudioTracks().forEach(t=> t.enabled = !callMuted); }
   let btn=document.getElementById("muteBtn");
-  if(btn) btn.innerHTML = callMuted ? "🔇" : "🎙️";
+  if(btn) btn.innerHTML = callMuted ? "🔇" : "🎤";
 }
 function toggleSpeaker(){)
 function acceptCall(){
@@ -802,6 +800,7 @@ function acceptCall(){
   document.getElementById("ongoingBtns").style.display="flex";
   document.getElementById("callStatus").innerText="কানেক্ট হইতেছে...";
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}, video: incomingIsVideo}).then(stream=>{
+    window.myStream = stream;
   let lv=document.getElementById("localVideo");
   lv.srcObject=stream; lv.style.display="block"; lv.play();
   currentCall.answer(stream);
@@ -826,6 +825,7 @@ function callThisUser(){
 function makeCall(peerId,name,pic){
   showCallScreen(name||"কল...",pic,false);
   navigator.mediaDevices.getUserMedia({audio:true,video:false}).then(stream=>{
+    window.myStream = stream;
     let call=peer.call(peerId,stream,{metadata:{isVideo:false, fromName:myName}});
     currentCall=call;
     call.on("stream",remote=>{
