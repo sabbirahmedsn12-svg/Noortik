@@ -58,25 +58,21 @@ button:disabled{opacity:.6}
 .chat span{display:block;font-size:12px;color:#888}
 .chat-page{display:flex;flex-direction:column;height:calc(100vh - 70px)}
 .chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.msg-wrap{display:flex;flex-direction:column;max-width:80%;position:relative}
+.msg-wrap{display:flex;flex-direction:column;max-width:75%}
 .msg-wrap.me{align-self:flex-end;align-items:flex-end}.msg-wrap.other{align-self:flex-start}
-.msg{background:#2a2a2a;padding:10px 12px;border-radius:14px;font-size:14px;cursor:pointer}
+.msg{background:#2a2a2a;padding:10px 12px;border-radius:14px;font-size:14px}
 .me .msg{background:#FFD700;color:#000}.msg img{max-width:200px;border-radius:10px;display:block}
+.msg audio{width:220px;outline:none}
 .msg-status{font-size:10px;color:#888;margin-top:2px}
-.msg-del{font-size:11px;color:#ff6b6b;cursor:pointer;margin-top:2px;display:none}
-.msg-wrap:hover .msg-del{display:block}
 .chat-input-bar{display:flex;gap:8px;padding:10px;background:#1c1c1c;align-items:center}
 .chat-input-bar input{margin:0;flex:1}.chat-input-bar button{width:48px;margin:0;padding:12px;border-radius:50%}
+.chat-input-bar button.rec{background:#ff3b30;color:#fff}
 #tapSound{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#FFD700;color:#000;padding:10px 16px;border-radius:20px;font-size:13px;font-weight:800;z-index:999;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.5)}
 #callScreen{position:fixed;inset:0;background:linear-gradient(180deg,#1a1a2e 0%,#000 100%);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
 #callScreen img{width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid #FFD700;box-shadow:0 0 30px rgba(255,215,0,.4)}
 #remoteVideo,#localVideo{width:100%;max-height:60vh;background:#111;display:none;object-fit:cover}
 #localVideo{position:absolute;bottom:100px;right:14px;width:110px;height:150px;border-radius:12px;border:2px solid #FFD700;z-index:5}
-.call-btns{display:flex;gap:28px;margin-top:30px;align-items:center}
-.call-btn{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.4)}
-.call-btn.accept{background:#25D366}
-.call-btn.decline{background:#ff3b30}
-.call-btn.mini{width:56px;height:56px;font-size:22px;background:#2a2a2a}
+.call-btns{display:flex;gap:24px;margin-top:30px}
 .story-row{display:flex;gap:14px;overflow-x:auto;padding:12px 14px;background:#1c1c1c}
 .story-item{text-align:center;min-width:64px;cursor:pointer}
 .story-item img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #00f2ea;padding:2px;background:#000}
@@ -87,48 +83,29 @@ button:disabled{opacity:.6}
 .activity-item{display:flex;gap:12px;align-items:center;padding:12px;background:#1c1c1c;border-bottom:1px solid #222}
 .activity-item img{width:50px;height:50px;border-radius:50%;object-fit:cover}
 .activity-item .thumb{width:48px;height:64px;border-radius:8px;object-fit:cover;margin-left:auto}
-.unread-dot{width:10px;height:10px;background:#fe2c55;border-radius:50%;flex-shrink:0}
 </style></head>
 <body>
 <audio id="ringTone" loop preload="auto" src="https://actions.google.com/sounds/v1/alarms/phone_alert.ogg"></audio>
+<audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
 <div id="tapSound" onclick="enableSound()">🔊 সাউন্ড চালু করতে এখানে চাপ দাও</div>
-
-<!-- CALL SCREEN - imo Style -->
 <div id="callScreen" class="hidden">
 <img id="callPic" src=""><h2 id="callName" style="font-size:26px">কল...</h2><p id="callStatus" style="color:#FFD700;font-size:15px">কল যাইতেছে...</p><p id="callTimer" style="font-size:22px;font-weight:800">00:00</p>
 <video id="remoteVideo" autoplay playsinline></video>
 <video id="localVideo" autoplay playsinline muted></video>
-<div class="call-btns" id="incomingBtns">
-<div class="call-btn decline" onclick="declineCall()">📞</div>
-<div class="call-btn accept" onclick="acceptCall()">📞</div>
+<div class="call-btns"><button id="acceptBtn" onclick="acceptCall()" style="width:72px;height:72px;border-radius:50%;background:#25D366;font-size:30px;margin:0" class="hidden">✅</button><button onclick="endCall(false)" style="width:72px;height:72px;border-radius:50%;background:#ff3b30;font-size:30px;margin:0">📞</button></div>
+<p style="color:#888;font-size:12px;margin-top:10px">NoorTik Call</p>
 </div>
-<div class="call-btns" id="ongoingBtns" style="display:none">
-<div class="call-btn mini" onclick="toggleCallMute()">🔇</div>
-<div class="call-btn decline" onclick="endCall(false)">📞</div>
-<div class="call-btn mini" onclick="toggleSpeaker()">🔊</div>
-</div>
-<p style="color:#888;font-size:12px;margin-top:10px">NoorTik Call • imo Style</p>
-</div>
-
-<!-- 1 LOGIN -->
 <div id="p1"><div class="top"><h1>NoorTik</h1></div>
 <div class="card" style="text-align:center"><h2 style="font-size:26px;margin-bottom:6px">👋 স্বাগতম NoorTik এ</h2><p style="color:#aaa;font-size:14px">ভিডিও দেখো • আপলোড করো • রিয়েল কল করো</p></div>
 <div class="card"><h3>📱 মোবাইল নাম্বার দাও</h3><input id="phoneInput" type="tel" placeholder="017XXXXXXXX" oninput="checkSaved()"><p id="savedMsg" style="color:#25D366;font-size:13px"></p><button onclick="goOTP()">➡️ Next</button></div></div>
-
-<!-- 2 OTP -->
 <div id="p2" class="hidden"><div class="top"><h1>NoorTik</h1><span class="back" onclick="showPage('p1')">← Back</span></div>
 <div class="card"><h2>OTP কোড দাও</h2><p id="showPhone" style="color:#aaa;font-size:13px"></p><div class="otp"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"></div><button onclick="verifyCode()">✅ Verify</button></div></div>
-
-<!-- 3 PROFILE SETUP -->
 <div id="p3" class="hidden"><div class="top"><h1>Profile</h1><span class="back" onclick="showPage('p1')">← Back</span></div>
 <div class="card"><div class="profile-pic-wrap"><img id="previewImg" src="https://ui-avatars.com/api/?name=N&background=FFD700&color=000&size=200"><br><br><label style="background:#2a2a2a;padding:10px 16px;border-radius:20px;cursor:pointer">📷 ছবি বদলাও<input type="file" accept="image/*" style="display:none" onchange="previewPhoto(event)"></label></div><input id="nameInput" placeholder="তোমার নাম লেখো..."><button onclick="saveProfile()">✅ Save & Start</button></div></div>
-<!-- 4 HOME -->
 <div id="p4" class="hidden">
-<div class="top"><h1>NoorTik</h1><span style="cursor:pointer" onclick="showPage('p7')">💬 <span id="inboxDot" style="color:#fe2c55;display:none">●</span></span></div>
+<div class="top"><h1>NoorTik</h1><span style="cursor:pointer" onclick="showPage('p7')">💬</span></div>
 <div id="feed"></div>
 </div>
-
-<!-- 5 UPLOAD -->
 <div id="p5" class="hidden">
 <div class="top"><h1>NoorTik</h1><span class="back" onclick="goBack('p4')">← Back</span></div>
 <div class="card"><h2>নতুন ভিডিও / ফটো দাও</h2>
@@ -141,8 +118,6 @@ button:disabled{opacity:.6}
 <button onclick="doUpload()" class="gold-btn">🚀 আপলোড করুন</button>
 <p style="color:#888;font-size:12px;text-align:center;margin-top:8px">🎬 ভিডিও ২ মিনিটের ভিতরে হইতে হইবো</p>
 </div></div>
-
-<!-- 6 MY PROFILE -->
 <div id="p6" class="hidden">
 <div class="tiktok-profile">
 <img id="myProfilePic" class="big-avatar" src="">
@@ -160,8 +135,6 @@ button:disabled{opacity:.6}
 <div class="tiktok-tabs"><div class="active" onclick="switchTab('mine',this)">🎬 ভিডিও</div><div onclick="switchTab('liked',this)">❤️ Liked</div></div>
 <div class="tiktok-grid" id="myGrid"></div>
 </div>
-
-<!-- 7 INBOX - TikTok Style -->
 <div id="p7" class="hidden">
 <div class="top"><h1>Inbox <span style="color:#25D366;font-size:14px">●</span></h1><span style="font-size:22px">🔍</span></div>
 <div class="story-row" id="storyRow"></div>
@@ -169,7 +142,7 @@ button:disabled{opacity:.6}
 <div class="card" style="margin:0;border-radius:0;display:flex;gap:8px"><input id="videoCallIdInput" placeholder="ভিডিও কল ID দাও"><button style="width:90px;margin:0" onclick="videoCallById()">📹 কল</button></div>
 <div class="inbox-row" onclick="showPage('p10')">
 <div style="width:52px;height:52px;border-radius:50%;background:#fe2c55;display:flex;align-items:center;justify-content:center;font-size:26px">⚡</div>
-<div style="flex:1"><b>Activity & new followers</b><br><span id="activityPreview" style="color:#888;font-size:13px">কেউ লাইক / ফলো / মেসেজ করলে এখানে দেখবা</span></div>
+<div style="flex:1"><b>Activity & new followers</b><br><span id="activityPreview" style="color:#888;font-size:13px">কেউ লাইক / ফলো করলে এখানে দেখবা</span></div>
 <div class="badge" id="activityBadge" style="display:none">0</div>
 </div>
 <div id="inboxList"></div>
@@ -179,24 +152,20 @@ button:disabled{opacity:.6}
 <div class="badge" id="reqBadge" style="display:none">0</div>
 </div>
 </div>
-
-<!-- 8 CHAT -->
 <div id="p8" class="hidden">
 <div style="display:flex;align-items:center;gap:12px;padding:12px;background:#1c1c1c">
 <span onclick="goBack('p7')" style="font-size:22px;cursor:pointer">←</span>
-<div class="avatar" id="chatAvatar">S</div>
-<div style="flex:1"><b id="chatName">নাম</b><br><span id="chatIdShow" style="color:#FFD700;font-size:12px">@user...</span></div>
+<div class="avatar" id="chatAvatar" onclick="openChatProfile()">S</div>
+<div style="flex:1" onclick="openChatProfile()"><b id="chatName">নাম</b><br><span id="chatIdShow" style="color:#FFD700;font-size:12px">@user...</span></div>
 <button onclick="callThisUser()" style="width:44px;margin:0;background:#25D366">📞</button>
 <button onclick="videoCallThisUser()" style="width:44px;margin:0">📹</button>
 </div>
 <div class="chat-page"><div class="chat-messages" id="chatMessages"></div>
 <div class="chat-input-bar">
 <label style="font-size:22px;cursor:pointer">📷<input type="file" accept="image/*" style="display:none" onchange="sendChatImage(event)"></label>
-<input id="chatInput" placeholder="মেসেজ লেখো..."><button onclick="sendMsg()">➤</button>
+<input id="chatInput" placeholder="মেসেজ লেখো..."><button id="voiceBtn" onmousedown="startVoice(event)" onmouseup="stopVoice(event)" ontouchstart="startVoice(event)" ontouchend="stopVoice(event)">🎤</button><button onclick="sendMsg()">➤</button>
 </div></div>
 </div>
-
-<!-- 9 OTHER USER PROFILE -->
 <div id="p9" class="hidden">
 <div style="display:flex;align-items:center;gap:12px;padding:14px">
 <span onclick="goBack('p4')" style="font-size:22px;cursor:pointer">←</span>
@@ -222,29 +191,24 @@ button:disabled{opacity:.6}
 </div>
 <div class="tiktok-grid" id="userVideos"></div>
 </div>
-
-<!-- 10 ACTIVITY -->
 <div id="p10" class="hidden">
 <div class="top"><span class="back" onclick="goBack('p7')">← Back</span><h1>Activity</h1><span></span></div>
-<div style="display:flex;gap:8px;padding:10px;overflow-x:auto">
+<div style="display:flex;gap:8px;padding:10px">
 <button onclick="filterActivity('all')" style="margin:0">All</button>
 <button class="secondary" onclick="filterActivity('like')" style="margin:0">❤️ Likes</button>
 <button class="secondary" onclick="filterActivity('follow')" style="margin:0">👤 Follows</button>
 <button class="secondary" onclick="filterActivity('comment')" style="margin:0">💬 Comments</button>
-<button class="secondary" onclick="filterActivity('message')" style="margin:0">✉️ Messages</button>
 </div>
 <div id="activityList"></div>
 </div>
-
-<!-- NAV -->
 <div class="nav" id="mainNav" style="display:none">
 <div onclick="showPage('p4')"><span class="icon">🏠</span>Home</div>
 <div onclick="showPage('p7')"><span class="icon">💬</span>Inbox</div>
 <div onclick="showPage('p5')"><div class="center-btn">+</div></div>
 <div onclick="showPage('p6')"><span class="icon">👤</span>Profile</div>
 <div onclick="showPage('p4')"><span class="icon">▶️</span>Feed</div>
-</div>
-<script>
+  </div>
+  <script>
 const CLOUD_NAME = "d6nlunwu";
 const UPLOAD_PRESET = "chat_app";
 firebase.initializeApp({
@@ -257,14 +221,13 @@ firebase.initializeApp({
   appId: "1:634756583073:web:390cb8b669409c55302ae0"
 });
 const db = firebase.database();
-let myName="", myPhone="", myPic="", currentChat="", currentChatPhone="", viewedUser=null, tempUploadFile=null, tempUploadType="video";
-let myVideos = [], allUsers = {};
+let myName="", myPhone="", myPic="", currentChat="", viewedUser=null, tempUploadFile=null, tempUploadType="video";
+let myVideos = [];
 let chats = JSON.parse(localStorage.getItem("noor_chats")||"{}");
-let myFollows = {}, myFollowers = {}, allNotifs = [], activityFilter = "all", currentChatMsgs = [], chatListener = null;
-let peer=null, currentCall=null, callTimerInt=null, callSec=0, soundEnabled=false, currentPlaying=null, videoObserver=null, callMuted=false;
+let myFollows = {}, myFollowers = {}, allNotifs = [], activityFilter = "all";
+let peer=null, currentCall=null, callTimerInt=null, callSec=0, soundEnabled=false, currentPlaying=null, videoObserver=null;
+let mediaRecorder=null, voiceChunks=[], voiceStartTime=0, incomingIsVideo=false, incomingCall=null;
 
-// ✅ সব ইউজারের প্রোফাইল + ফটো Firebase থেকে
-db.ref("users").on("value", snap=>{ allUsers = snap.val()||{}; if(!document.getElementById("p7").classList.contains("hidden")) renderInbox(); if(!document.getElementById("p8").classList.contains("hidden")) updateChatHeader(); });
 db.ref("videos").on("value", snap=>{
   let data = snap.val() || {};
   myVideos = Object.keys(data).map(k=>({id:k, ...data[k]})).reverse();
@@ -272,24 +235,6 @@ db.ref("videos").on("value", snap=>{
   if(!document.getElementById("p6").classList.contains("hidden")) renderProfile();
   if(!document.getElementById("p7").classList.contains("hidden")) renderInbox();
 });
-function saveMyUser(){
-  if(!myPhone) return;
-  db.ref("users/"+getMyKey()).set({name:myName, phone:myPhone, pic:myPic||"", id:makeId(myPhone), time:Date.now()});
-}
-function getUserPic(phone, name){
-  let key = (phone||"").replace(/\D/g,"");
-  if(allUsers[key] && allUsers[key].pic) return allUsers[key].pic;
-  let f = myVideos.find(v=>v.phone==phone);
-  if(f && f.pic) return f.pic;
-  return "";
-}
-function getUserByPhone(phone){
-  let key = (phone||"").replace(/\D/g,"");
-  if(allUsers[key]) return allUsers[key];
-  let f = myVideos.find(v=>v.phone==phone);
-  if(f) return {name:f.name, phone:phone, pic:f.pic};
-  return null;
-}
 function makeId(phone){
   let p = phone || myPhone || "";
   if(!p) return "@user000000";
@@ -300,6 +245,17 @@ function makeId(phone){
 function getMyCallId(){ return makeId(myPhone).replace("@",""); }
 function getAvatar(name,pic){ if(pic) return '<img src="'+pic+'">'; return (name||"N").charAt(0); }
 function getMyKey(){ return (myPhone||"").replace(/\D/g,""); }
+// ✅ ফটো ছোট করার ফাংশন - তোমার বড় ফটোর রোগ এইখানেই ঠিক
+function compressImage(file,maxSize,quality,cb){
+  let r=new FileReader(); r.onload=e=>{
+    let img=new Image(); img.onload=()=>{
+      let c=document.createElement("canvas"); let w=img.width,h=img.height;
+      if(w>maxSize){ h=h*maxSize/w; w=maxSize; }
+      c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h);
+      cb(c.toDataURL("image/jpeg",quality));
+    }; img.src=e.target.result;
+  }; r.readAsDataURL(file);
+}
 function showPage(id){
   ["p1","p2","p3","p4","p5","p6","p7","p8","p9","p10"].forEach(p=>document.getElementById(p).classList.add("hidden"));
   document.getElementById(id).classList.remove("hidden");
@@ -310,7 +266,7 @@ function showPage(id){
   if(id=="p10") renderActivity();
   window.scrollTo(0,0);
 }
-function goBack(to){ if(chatListener){ chatListener.off(); chatListener=null; } showPage(to); }
+function goBack(to){ showPage(to); }
 function checkSaved(){
   let ph=document.getElementById("phoneInput").value.trim();
   if(ph && localStorage.getItem("noor_phone_"+ph)) document.getElementById("savedMsg").innerText="✅ এই নাম্বারে আগের আইডি আছে: "+localStorage.getItem("noor_phone_"+ph);
@@ -326,23 +282,24 @@ function verifyCode(){
   let code=[...document.querySelectorAll("#p2 .otp input")].map(i=>i.value).join("");
   if(code!=="52021435"){ alert("ভুল কোড! ডেমো কোড 52021435"); return; }
   let saved = localStorage.getItem("noor_phone_"+myPhone);
-  if(saved){ myName=localStorage.getItem("noor_name")||"User"; myPic=localStorage.getItem("noor_pic")||""; localStorage.setItem("noor_phone",myPhone); saveMyUser(); initPeer(); listenFollow(); listenNotifications(); listenAllChats(); showPage("p4"); }
+  if(saved){ myName=localStorage.getItem("noor_name")||"User"; myPic=localStorage.getItem("noor_pic")||""; localStorage.setItem("noor_phone",myPhone); initPeer(); listenFollow(); listenNotifications(); showPage("p4"); }
   else showPage("p3");
 }
+// ✅ প্রোফাইল ফটো এখন ছোট হইয়া সেভ হইবো - আগের মতো বড় হইয়া আটকাইবো না
 function previewPhoto(e){
   let f=e.target.files[0]; if(!f) return;
-  let r=new FileReader(); r.onload=()=>{ myPic=r.result; document.getElementById("previewImg").src=r.result; }; r.readAsDataURL(f);
+  compressImage(f,400,0.75,url=>{ myPic=url; document.getElementById("previewImg").src=url; });
 }
 function saveProfile(){
   let n=document.getElementById("nameInput").value.trim();
   if(!n){ alert("নাম লেখো"); return; }
   myName=n; localStorage.setItem("noor_name",myName); localStorage.setItem("noor_phone",myPhone); localStorage.setItem("noor_pic",myPic||"");
   localStorage.setItem("noor_phone_"+myPhone, makeId(myPhone));
-  saveMyUser(); initPeer(); listenFollow(); listenNotifications(); listenAllChats(); showPage("p4");
+  db.ref("users/"+getMyKey()).set({name:n,phone:myPhone,pic:myPic,lastSeen:Date.now()});
+  initPeer(); listenFollow(); listenNotifications(); showPage("p4");
 }
 function logout(){ localStorage.removeItem("noor_name"); localStorage.removeItem("noor_phone"); localStorage.removeItem("noor_pic"); location.reload(); }
 function editMyProfile(){ document.getElementById("nameInput").value=myName; document.getElementById("previewImg").src=myPic; showPage("p3"); }
-
 function previewUpload(e){
   let f=e.target.files[0]; if(!f) return; tempUploadFile=f; tempUploadType=f.type.startsWith("video")?"video":"image";
   let url=URL.createObjectURL(f);
@@ -375,11 +332,9 @@ async function doUpload(){
   if(url=="TIMEOUT"){ alert("নেট স্লো / কাইটা গেছে। WiFi তে আবার ট্রাই করো"); document.getElementById("progWrap").style.display="none"; document.getElementById("loadingText").style.display="none"; return; }
   if(!url){ alert("আপলোড হয় নাই।"); document.getElementById("progWrap").style.display="none"; document.getElementById("loadingText").style.display="none"; return; }
   db.ref("videos").push({url:url,type:tempUploadType,cap:document.getElementById("captionInput").value||"নতুন পোস্ট",name:myName,pic:myPic,phone:myPhone,likes:0,likedBy:{},comments:[],time:Date.now()});
-  saveMyUser();
   document.getElementById("progBar").style.width="100%"; document.getElementById("loadingText").innerText="✅ হইছে!";
   setTimeout(()=>{ document.getElementById("progWrap").style.display="none"; document.getElementById("loadingText").style.display="none"; alert("✅ আপলোড হইছে! সবার কাছে যাইবো"); showPage("p4"); },600);
 }
-
 function renderFeed(){
   let feed=document.getElementById("feed");
   if(myVideos.length==0){ feed.innerHTML='<div class="card" style="text-align:center">এখনো কোনো ভিডিও নাই<br><br><button onclick="showPage(\'p5\')">+ প্রথম ভিডিও দাও</button></div>'; return; }
@@ -447,18 +402,28 @@ function addComment(i){
   }
 }
 function shareVideo(){ alert("লিংক কপি হইছে!"); }
-  // ✅ V10 Follow + Activity
 function listenFollow(){
   if(!myPhone) return;
   let myKey = getMyKey();
-  db.ref("follows/"+myKey).on("value", s=>{
-    myFollows = s.val()||{};
-    if(!document.getElementById("p4").classList.contains("hidden")) renderFeed();
-    if(!document.getElementById("p6").classList.contains("hidden")) renderProfile();
-    if(!document.getElementById("p10").classList.contains("hidden")) renderActivity();
-  });
+  db.ref("follows/"+myKey).on("value", s=>{ myFollows = s.val()||{}; if(!document.getElementById("p4").classList.contains("hidden")) renderFeed(); if(!document.getElementById("p6").classList.contains("hidden")) renderProfile(); if(!document.getElementById("p10").classList.contains("hidden")) renderActivity(); });
   db.ref("followers/"+myKey).on("value", s=>{
-    myFollowers = s.val()||{};
+    let oldKeys = Object.keys(myFollowers);
+    let newData = s.val()||{};
+    let newKeys = Object.keys(newData);
+    newKeys.forEach(k=>{
+      if(!oldKeys.includes(k) && Object.keys(myFollowers).length>0){
+        let last = newData[k];
+        if(last && last.name && last.name!=myName){
+          if(!chats[last.name]) chats[last.name]=[];
+          let already = chats[last.name].some(m=>m.isFollow && m.followerPhone==last.phone);
+          if(!already){
+            chats[last.name].push({from:last.name, text:"👋 "+last.name+" তোমাকে Follow করেছে", isFollow:true, followerPhone:last.phone, followerPic:last.pic});
+            localStorage.setItem("noor_chats",JSON.stringify(chats));
+          }
+        }
+      }
+    });
+    myFollowers = newData;
     if(!document.getElementById("p6").classList.contains("hidden")) renderProfile();
     if(!document.getElementById("p7").classList.contains("hidden")) renderInbox();
   });
@@ -477,25 +442,15 @@ function toggleFollowByName(name, phone){
     db.ref("follows/"+myKey+"/"+targetKey).set({name:name, phone:targetPhone, time:Date.now()});
     db.ref("followers/"+targetKey+"/"+myKey).set({name:myName, phone:myPhone, pic:myPic, time:Date.now()});
     db.ref("notifications/"+targetKey).push({type:"follow", fromName:myName, fromPhone:myPhone, fromPic:myPic, text:"started following you", time:Date.now()});
-    alert("✅ "+name+" কে Follow করলা");
+    alert("✅ "+name+" কে Follow করলা - তার Activity তে গেছে");
   }
 }
-function toggleFollow(){
-  if(!viewedUser) return;
-  toggleFollowByName(viewedUser.name, viewedUser.phone);
-  setTimeout(updateFollowBtn,300);
-}
+function toggleFollow(){ if(!viewedUser) return; toggleFollowByName(viewedUser.name, viewedUser.phone); updateFollowBtn(); }
 function updateFollowBtn(){
-  let btn=document.getElementById("followBtn");
-  if(!btn||!viewedUser) return;
+  let btn=document.getElementById("followBtn"); if(!btn||!viewedUser) return;
   let targetKey=(viewedUser.phone||"").replace(/\D/g,"");
-  if(myFollows[targetKey]){
-    btn.innerText="✓ Following";
-    btn.style.background="#2a2a2a"; btn.style.color="#fff";
-  } else {
-    btn.innerText="+ Follow";
-    btn.style.background="#FFD700"; btn.style.color="#000";
-  }
+  if(myFollows[targetKey]){ btn.innerText="✓ Following"; btn.style.background="#2a2a2a"; btn.style.color="#fff"; }
+  else { btn.innerText="+ Follow"; btn.style.background="#FFD700"; btn.style.color="#000"; }
 }
 function followBack(phone, name){
   let myKey = getMyKey();
@@ -503,9 +458,13 @@ function followBack(phone, name){
   db.ref("follows/"+myKey+"/"+targetKey).set({name:name, phone:phone, time:Date.now()});
   db.ref("followers/"+targetKey+"/"+myKey).set({name:myName, phone:myPhone, pic:myPic, time:Date.now()});
   db.ref("notifications/"+targetKey).push({type:"follow", fromName:myName, fromPhone:myPhone, fromPic:myPic, text:"started following you back", time:Date.now()});
-  alert("🎉 এখন তোমরা ২জন Friends!");
-  renderActivity();
+  alert("🎉 এখন তোমরা ২জন Friends! "+name+" কে Follow Back করলা");
+  if(!chats[name]) chats[name]=[];
+  chats[name].push({from:myName, text:"🎉 তোমরা এখন Friends!"});
+  localStorage.setItem("noor_chats",JSON.stringify(chats));
+  renderChat(); renderActivity();
 }
+  // ✅ ACTIVITY - তোমার আগেরটাই
 function listenNotifications(){
   if(!myPhone) return;
   db.ref("notifications/"+getMyKey()).on("value", s=>{
@@ -513,10 +472,7 @@ function listenNotifications(){
     allNotifs = Object.keys(data).map(k=>({id:k, ...data[k]})).reverse();
     let count = allNotifs.length;
     let badge = document.getElementById("activityBadge");
-    if(badge){
-      badge.style.display = count>0?"flex":"none";
-      badge.innerText = count>99?"99+":count;
-    }
+    if(badge){ badge.style.display = count>0?"flex":"none"; badge.innerText = count>99?"99+":count; }
     if(allNotifs[0]) document.getElementById("activityPreview").innerText = allNotifs[0].fromName+" "+allNotifs[0].text;
     if(!document.getElementById("p10").classList.contains("hidden")) renderActivity();
     if(!document.getElementById("p7").classList.contains("hidden")) renderInbox();
@@ -525,28 +481,24 @@ function listenNotifications(){
 function renderActivity(){
   let list = document.getElementById("activityList");
   let filtered = allNotifs.filter(n=> activityFilter=="all" || n.type==activityFilter);
-  if(filtered.length==0){
-    list.innerHTML='<div class="card" style="text-align:center;color:#888">এখনো কোনো Activity নাই<br>কেউ লাইক / ফলো / কমেন্ট / মেসেজ করলে এখানে দেখবা</div>';
-    return;
-  }
+  if(filtered.length==0){ list.innerHTML='<div class="card" style="text-align:center;color:#888">এখনো কোনো Activity নাই<br>কেউ লাইক / ফলো / কমেন্ট করলে এখানে দেখবা</div>'; return; }
   list.innerHTML = filtered.map(n=>{
-    let pic = n.fromPic || getUserPic(n.fromPhone, n.fromName) || "https://ui-avatars.com/api/?name="+encodeURIComponent(n.fromName)+"&background=FE2C55&color=fff&size=200";
+    let pic = n.fromPic || "https://ui-avatars.com/api/?name="+encodeURIComponent(n.fromName)+"&background=FE2C55&color=fff&size=200";
     let btn = "";
     if(n.type=="follow"){
       let tk = (n.fromPhone||"").replace(/\D/g,"");
       let already = myFollows[tk];
-      btn = already ? '<button style="width:100px;margin:0;background:#2a2a2a;color:#fff;padding:8px" onclick="openChatByPhone(\''+n.fromPhone+'\',\''+n.fromName+'\')">Message</button>' : '<button style="width:110px;margin:0;background:#fe2c55;color:#fff;padding:8px" onclick="followBack(\''+n.fromPhone+'\',\''+n.fromName+'\')">Follow Back</button>';
+      btn = already ? '<button style="width:100px;margin:0;background:#2a2a2a;color:#fff;padding:8px" onclick="openChat(\''+n.fromName+'\')">Message</button>' : '<button style="width:110px;margin:0;background:#fe2c55;color:#fff;padding:8px" onclick="followBack(\''+n.fromPhone+'\',\''+n.fromName+'\')">Follow Back</button>';
     }
-    if(n.type=="message") btn = '<button style="width:100px;margin:0;background:#25D366;color:#fff;padding:8px" onclick="openChatByPhone(\''+n.fromPhone+'\',\''+n.fromName+'\')">Reply</button>';
     let thumb = n.videoUrl ? (n.videoType=="video" ? '<video src="'+n.videoUrl+'" muted class="thumb"></video>' : '<img src="'+n.videoUrl+'" class="thumb">') : "";
-    let icon = n.type=="like" ? "❤️" : n.type=="follow" ? "👤" : n.type=="message" ? "✉️" : "💬";
+    let icon = n.type=="like" ? "❤️" : n.type=="follow" ? "👤" : "💬";
     return '<div class="activity-item"><img src="'+pic+'"><div style="flex:1"><b>'+n.fromName+'</b> '+icon+'<br><span style="color:#aaa;font-size:13px">'+n.text+'</span></div>'+thumb+btn+'</div>';
   }).join('');
 }
 function filterActivity(t){ activityFilter=t; renderActivity(); }
 function openUserProfile(i){
   let v=myVideos[i]; viewedUser=v;
-  document.getElementById("userBigPic").src=v.pic||getUserPic(v.phone,v.name)||"https://ui-avatars.com/api/?name="+encodeURIComponent(v.name)+"&background=FFD700&color=000&size=200";
+  document.getElementById("userBigPic").src=v.pic||"https://ui-avatars.com/api/?name="+encodeURIComponent(v.name)+"&background=FFD700&color=000&size=200";
   document.getElementById("userProfileName").innerText=v.name;
   document.getElementById("userProfileId").innerText=makeId(v.phone||myPhone);
   document.getElementById("userProfilePhone").innerText=v.phone||myPhone;
@@ -554,24 +506,25 @@ function openUserProfile(i){
   document.getElementById("userVideos").innerHTML=myVideos.filter(x=>x.name==v.name).map(x=>x.type=="video"?'<video src="'+x.url+'" controls muted playsinline style="width:100%;height:140px;object-fit:cover;background:#000"></video>':'<img src="'+x.url+'">').join('')||'<div class="empty">কোনো ভিডিও নাই</div>';
   showPage("p9"); setTimeout(updateFollowBtn,50);
 }
-function messageThisUser(){
-  if(viewedUser) openChatByPhone(viewedUser.phone, viewedUser.name);
-  }
-  // ✅ V10 INBOX - সবার ফটো সহ
+// ✅ চ্যাটের উপরে ফটো / নামে চাপ দিলে প্রোফাইল খুলবো - ইনবক্স খুলবো না
+function openChatProfile(){
+  if(!currentChat) return;
+  let found=myVideos.find(v=>v.name==currentChat);
+  if(found){ openUserProfile(myVideos.indexOf(found)); }
+  else if(viewedUser && viewedUser.name==currentChat){ showPage("p9"); }
+}
+function messageThisUser(){ if(viewedUser) openChat(viewedUser.name); }
+// ✅ INBOX - ফটো সহ, ফটোতে চাপ দিলে প্রোফাইল, লাইনে চাপ দিলে চ্যাট
 function renderInbox(){
-  let box=document.getElementById("inboxList"); if(!box) return;
-  let namesMap = {};
-  Object.values(allUsers).forEach(u=>{ if(u.phone!=myPhone) namesMap[u.phone]=u; });
-  myVideos.forEach(v=>{ if(v.phone!=myPhone && !namesMap[v.phone]) namesMap[v.phone]={name:v.name, phone:v.phone, pic:v.pic}; });
-  let list = Object.values(namesMap);
-  if(list.length==0){
-    box.innerHTML='<div class="card" style="text-align:center;color:#888">এখনো কেউ নাই<br>আগে কেউ ভিডিও দিলে এখানে দেখবা</div>';
-  } else {
-    box.innerHTML=list.map(u=>{
-      let pic = u.pic || getUserPic(u.phone,u.name) || "https://ui-avatars.com/api/?name="+encodeURIComponent(u.name)+"&background=FFD700&color=000&size=200";
-      return '<div class="chat" onclick="openChatByPhone(\''+u.phone+'\',\''+u.name+'\')"><div class="avatar"><img src="'+pic+'"></div><div style="flex:1"><b>'+u.name+'</b><span>ID: '+makeId(u.phone)+' • চাপ দিয়া মেসেজ / কল করো</span></div><span style="font-size:20px">💬</span></div>';
-    }).join('');
-  }
+  let box=document.getElementById("inboxList"); let names=Object.keys(chats);
+  myVideos.forEach(v=>{ if(!names.includes(v.name)) names.push(v.name); });
+  if(myVideos.length>0 && !names.includes(myName)) names.unshift(myName);
+  box.innerHTML=names.map(n=>{
+    let found=myVideos.find(v=>v.name==n);
+    let pic=n==myName?myPic:(found?found.pic:"");
+    let idx=found?myVideos.indexOf(found):-1;
+    return '<div class="chat" onclick="openChat(\''+n+'\')"><div class="avatar" onclick="event.stopPropagation();'+(idx>=0?'openUserProfile('+idx+')':'openChat(\''+n+'\')')+'">'+getAvatar(n,pic)+'</div><div><b>'+n+'</b><span>ID: '+makeId(n==myName?myPhone:(found?found.phone:""))+' • চাপ দিয়া মেসেজ করো</span></div></div>';
+  }).join('');
   renderInboxTikTok();
 }
 function renderInboxTikTok(){
@@ -580,7 +533,7 @@ function renderInboxTikTok(){
     let users = [...new Set(myVideos.map(v=>v.name))].slice(0,10);
     story.innerHTML = '<div class="story-item"><img src="'+(myPic||"https://ui-avatars.com/api/?name="+encodeURIComponent(myName)+"&background=FFD700&color=000")+'"><div>Create</div></div>' + users.map(u=>{
       let f = myVideos.find(v=>v.name==u);
-      let pic = f?.pic || getUserPic(f?.phone,u) || "https://ui-avatars.com/api/?name="+encodeURIComponent(u)+"&background=FE2C55&color=fff";
+      let pic = f?.pic || "https://ui-avatars.com/api/?name="+encodeURIComponent(u)+"&background=FE2C55&color=fff";
       return '<div class="story-item" onclick="openUserProfile('+myVideos.indexOf(f)+')"><img src="'+pic+'"><div>'+u+'</div></div>';
     }).join('');
   }
@@ -614,174 +567,156 @@ function switchTab(type,el){
   document.querySelectorAll(".tiktok-tabs div").forEach(d=>d.classList.remove("active"));
   el.classList.add("active"); renderMyGrid();
 }
-
-// ✅ V10 CHAT - FIREBASE REALTIME - ২ ফোনে যাইবো
-function getChatId(phone1, phone2){
-  let a=(phone1||"").replace(/\D/g,""), b=(phone2||"").replace(/\D/g,"");
-  return [a,b].sort().join("_");
-}
-function listenAllChats(){
-  if(!myPhone) return;
-  db.ref("chats").on("value", s=>{
-    let all = s.val()||{};
-    let hasUnread=false;
-    Object.keys(all).forEach(cid=>{
-      if(cid.includes(getMyKey())){
-        let msgs = Object.values(all[cid]||{});
-        let last = msgs[msgs.length-1];
-        if(last && last.fromPhone!=myPhone) hasUnread=true;
-      }
-    });
-    let dot=document.getElementById("inboxDot");
-    if(dot) dot.style.display=hasUnread?"inline":"none";
-  });
-}
-function openChatByPhone(phone, name){
-  if(!phone){ alert("ফোন পাওয়া যায় নাই"); return; }
-  currentChat = name; currentChatPhone = phone;
-  viewedUser = {name:name, phone:phone, pic:getUserPic(phone,name)};
-  updateChatHeader();
-  showPage("p8");
-  if(chatListener) chatListener.off();
-  let cid = getChatId(myPhone, phone);
-  chatListener = db.ref("chats/"+cid);
-  chatListener.on("value", snap=>{
-    let data = snap.val()||{};
-    currentChatMsgs = Object.keys(data).map(k=>({id:k, ...data[k]})).sort((a,b)=>a.time-b.time);
-    renderChat();
-  });
-}
 function openChat(name){
-  let u = Object.values(allUsers).find(x=>x.name==name) || myVideos.find(v=>v.name==name);
-  if(u) openChatByPhone(u.phone, u.name);
-  else { currentChat=name; document.getElementById("chatName").innerText=name; showPage("p8"); }
-}
-function updateChatHeader(){
-  if(!currentChat) return;
-  document.getElementById("chatName").innerText=currentChat;
-  let pic = getUserPic(currentChatPhone, currentChat);
-  document.getElementById("chatAvatar").innerHTML = pic ? '<img src="'+pic+'">' : (currentChat||"N").charAt(0);
-  document.getElementById("chatIdShow").innerText=makeId(currentChatPhone||"");
+  currentChat=name; document.getElementById("chatName").innerText=name;
+  document.getElementById("chatAvatar").innerHTML=getAvatar(name,"");
+  let pic=""; let found=myVideos.find(v=>v.name==name); if(found) pic=found.pic;
+  if(name==myName) pic=myPic;
+  document.getElementById("chatAvatar").innerHTML=getAvatar(name,pic);
+  document.getElementById("chatIdShow").innerText=makeId(name==myName?myPhone:(found?found.phone:""));
+  if(found) viewedUser=found;
+  showPage("p8"); renderChat();
 }
 function renderChat(){
-  let box=document.getElementById("chatMessages"); if(!box) return;
-  if(currentChatMsgs.length==0){
-    box.innerHTML='<div style="text-align:center;color:#888;padding:30px">👋 হাই বলো!<br><span style="font-size:12px">মেসেজে চাপ দিলে ডিলেট করতে পারবা</span></div>';
-    return;
-  }
-  box.innerHTML=currentChatMsgs.map(m=>{
-    let cls = m.fromPhone==getMyKey() ? "me" : "other";
-    let inner = m.img ? '<img src="'+m.img+'">' : '<div>'+(m.text||"")+'</div>';
-    return '<div class="msg-wrap '+cls+'"><div class="msg" onclick="askDeleteMsg(\''+m.id+'\')">'+inner+'</div><div class="msg-status">'+(m.fromName||"")+' • '+(cls=="me"?"✓✓ Seen":"✓")+'</div><div class="msg-del" onclick="deleteMsg(\''+m.id+'\')">🗑️ এই মেসেজ ডিলেট করো</div></div>';
+  let msgs=chats[currentChat]||[];
+  if(msgs.length==0){ document.getElementById("chatMessages").innerHTML='<div style="text-align:center;color:#888;padding:30px">👋 হাই বলো!<br><span style="font-size:12px">🎤 চাপ দিয়া ধইরা রাখলে ভয়েস যাইবো</span></div>'; return; }
+  document.getElementById("chatMessages").innerHTML=msgs.map(m=>{
+    let cls=m.from==myName?"me":"other";
+    if(m.isFollow){
+      return '<div class="msg-wrap other"><div class="msg">👋 '+m.text+'<br><br><button onclick="followBack(\''+m.followerPhone+'\',\''+m.from+'\')" style="margin:0;background:#FFD700;color:#000">↩️ Follow Back</button></div></div>';
+    }
+    let inner="";
+    if(m.img) inner='<img src="'+m.img+'">';
+    else if(m.voice) inner='<audio controls src="'+m.voice+'"></audio><div style="font-size:11px">🎤 ভয়েস • '+(m.voiceDur||"")+'</div>';
+    else inner='<div>'+m.text+'</div>';
+    return '<div class="msg-wrap '+cls+'"><div class="msg">'+inner+'</div><div class="msg-status">'+(m.status||"✓ Sent")+'</div></div>';
   }).join('');
-  box.scrollTop=box.scrollHeight;
-}
-function askDeleteMsg(msgId){
-  if(confirm("এই মেসেজটা ডিলেট করবা?")) deleteMsg(msgId);
-}
-function deleteMsg(msgId){
-  if(!currentChatPhone) return;
-  let cid = getChatId(myPhone, currentChatPhone);
-  db.ref("chats/"+cid+"/"+msgId).remove();
+  let box=document.getElementById("chatMessages"); box.scrollTop=box.scrollHeight;
 }
 function sendMsg(){
-  let inp=document.getElementById("chatInput"); let t=inp.value.trim();
-  if(!t || !currentChatPhone){ if(!currentChatPhone) alert("আগে কাউরে বাছো"); return; }
-  let cid = getChatId(myPhone, currentChatPhone);
-  db.ref("chats/"+cid).push({from:myName, fromPhone:getMyKey(), fromPic:myPic, text:t, time:Date.now()});
-  let targetKey = (currentChatPhone||"").replace(/\D/g,"");
-  db.ref("notifications/"+targetKey).push({type:"message", fromName:myName, fromPhone:myPhone, fromPic:myPic, text:"messaged you: "+t, time:Date.now()});
-  inp.value="";
+  let inp=document.getElementById("chatInput"); let t=inp.value.trim(); if(!t) return;
+  if(!chats[currentChat]) chats[currentChat]=[];
+  chats[currentChat].push({from:myName,text:t,status:"✓✓ Seen"});
+  localStorage.setItem("noor_chats",JSON.stringify(chats));
+  inp.value=""; renderChat();
 }
+// ✅ ইনবক্সে ফটো ছোট হইয়া যাইবো
 function sendChatImage(e){
-  let f=e.target.files[0]; if(!f || !currentChatPhone) return;
+  let f=e.target.files[0]; if(!f) return;
+  compressImage(f,600,0.7,url=>{
+    if(!chats[currentChat]) chats[currentChat]=[];
+    chats[currentChat].push({from:myName,img:url,status:"✓✓ Seen"});
+    localStorage.setItem("noor_chats",JSON.stringify(chats)); renderChat();
+  });
+}
+// ✅ ভয়েস সিস্টেম - 🎤 চাপ দিয়া ধরো, ছাড়লে ভয়েস চইলা যাইবো
+function startVoice(e){
+  e.preventDefault();
+  if(!currentChat){ alert("আগে কাউরে বাছো"); return; }
+  let btn=document.getElementById("voiceBtn"); btn.classList.add("rec"); btn.innerText="🔴";
+  voiceChunks=[]; voiceStartTime=Date.now();
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(stream=>{
+    mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=ev=>{ if(ev.data.size>0) voiceChunks.push(ev.data); };
+    mediaRecorder.onstop=()=>{ stream.getTracks().forEach(t=>t.stop()); sendVoice(); };
+    mediaRecorder.start();
+  }).catch(()=>{ alert("মাইক অন করো"); btn.classList.remove("rec"); btn.innerText="🎤"; });
+}
+function stopVoice(e){
+  e.preventDefault();
+  let btn=document.getElementById("voiceBtn"); btn.classList.remove("rec"); btn.innerText="🎤";
+  if(mediaRecorder && mediaRecorder.state=="recording") mediaRecorder.stop();
+}
+function sendVoice(){
+  if(voiceChunks.length==0) return;
+  let dur=Math.round((Date.now()-voiceStartTime)/1000);
+  if(dur<1){ alert("আরেকটু লম্বা কইরা ধরো"); return; }
+  let blob=new Blob(voiceChunks,{type:"audio/webm"});
   let r=new FileReader(); r.onload=()=>{
-    let cid = getChatId(myPhone, currentChatPhone);
-    db.ref("chats/"+cid).push({from:myName, fromPhone:getMyKey(), fromPic:myPic, img:r.result, time:Date.now()});
-    db.ref("notifications/"+(currentChatPhone||"").replace(/\D/g,"")).push({type:"message", fromName:myName, fromPhone:myPhone, fromPic:myPic, text:"sent you a photo 📷", time:Date.now()});
-  }; r.readAsDataURL(f);
-  }
- // ✅ V10 CALL - imo Style - টাইমার শুধু রিসিভের পর
-function playRing(){
-  let a=document.getElementById("ringTone");
-  if(a){ a.currentTime=0; a.play().catch(()=>{}); }
-}
-function stopRing(){
-  let a=document.getElementById("ringTone");
-  if(a){ a.pause(); a.currentTime=0; }
-}
-function showCallScreen(name,pic,isIncoming){
-  document.getElementById("callScreen").classList.remove("hidden");
-  document.getElementById("callName").innerText=name||"কল...";
-  document.getElementById("callPic").src=pic||"https://ui-avatars.com/api/?name=N&background=FFD700&color=000&size=200";
-  document.getElementById("callStatus").innerText=isIncoming?"Incoming Call...":"কল যাইতেছে...";
-  document.getElementById("callTimer").innerText="00:00";
-  document.getElementById("incomingBtns").style.display=isIncoming?"flex":"none";
-  document.getElementById("ongoingBtns").style.display=isIncoming?"none":"flex";
-  document.getElementById("remoteVideo").style.display="none";
-  document.getElementById("localVideo").style.display="none";
-  playRing();
-  // ❌ টাইমার এখানে চালু হবে না - রিসিভের পর চালু হবে
-}
-function startCallTimer(){
-  clearInterval(callTimerInt); callSec=0;
-  document.getElementById("callTimer").innerText="00:00";
-  callTimerInt=setInterval(()=>{
-    callSec++;
-    let m=Math.floor(callSec/60).toString().padStart(2,"0");
-    let s=(callSec%60).toString().padStart(2,"0");
-    document.getElementById("callTimer").innerText=m+":"+s;
-  },1000);
-}
+    if(!chats[currentChat]) chats[currentChat]=[];
+    chats[currentChat].push({from:myName,voice:r.result,voiceDur:dur+"s",status:"✓✓ Seen"});
+    localStorage.setItem("noor_chats",JSON.stringify(chats)); renderChat();
+  }; r.readAsDataURL(blob);
+    }
+    // ✅ কল - তোমার আগের ডিজাইনই, খালি সুন্দর কইরা শুনা যাইবো + ভিডিও রিসিভ ঠিক
+function playRing(){ let a=document.getElementById("ringTone"); if(a){ a.currentTime=0; a.volume=1; a.play().catch(()=>{}); } }
+function stopRing(){ let a=document.getElementById("ringTone"); if(a){ a.pause(); a.currentTime=0; } }
 function initPeer(){
   if(peer) return;
-  let id=getMyCallId();
+  let id=getMyCallId(); console.log("Peer ID:",id);
   peer=new Peer(id,{debug:0});
   peer.on("open",()=>{ console.log("Peer Ready:",id); });
   peer.on("call",call=>{
+    // ✅ ভিডিও কল নাকি অডিও কল - এইটা ধইরা রাখলাম, নাইলে রিসিভ করলে ভিডিও আসতো না
+    incomingCall=call;
+    incomingIsVideo = call.metadata && call.metadata.video ? true : false;
     currentCall=call;
-    showCallScreen("কেউ কল দিছে...", "", true);
+    document.getElementById("callScreen").classList.remove("hidden");
+    document.getElementById("callName").innerText=incomingIsVideo?"📹 ভিডিও কল আসছে...":"📞 কল আসছে...";
+    document.getElementById("callStatus").innerText=incomingIsVideo?"ভিডিও কল আসছে... ✅ চাপ দিয়া ধরো":"কল আসছে... ✅ চাপ দিয়া ধরো";
+    document.getElementById("callPic").style.display="block";
+    document.getElementById("remoteVideo").style.display="none";
+    document.getElementById("localVideo").style.display="none";
+    document.getElementById("acceptBtn").classList.remove("hidden");
+    playRing();
     call.on("close",()=>{ endCall(false); });
   });
   peer.on("error",e=>{ console.log("Peer Error:",e.type); });
 }
-function declineCall(){
-  stopRing();
-  if(currentCall){ try{ currentCall.close(); }catch(e){} }
-  endCall(false);
+function showCallScreen(name,pic,isVideo){
+  document.getElementById("callScreen").classList.remove("hidden");
+  document.getElementById("callName").innerText=name||"কল...";
+  document.getElementById("callPic").src=pic||"https://ui-avatars.com/api/?name=N&background=FFD700&color=000&size=200";
+  document.getElementById("callStatus").innerText=isVideo?"ভিডিও কল যাইতেছে...":"কল যাইতেছে...";
+  document.getElementById("acceptBtn").classList.add("hidden");
+  document.getElementById("remoteVideo").style.display="none";
+  document.getElementById("localVideo").style.display="none";
+  document.getElementById("callPic").style.display=isVideo?"none":"block";
+  playRing();
+  startCallTimer();
+}
+function startCallTimer(){
+  clearInterval(callTimerInt); callSec=0;
+  document.getElementById("callTimer").innerText="00:00";
+  callTimerInt=setInterval(()=>{ callSec++; let m=Math.floor(callSec/60).toString().padStart(2,"0"); let s=(callSec%60).toString().padStart(2,"0"); document.getElementById("callTimer").innerText=m+":"+s; },1000);
 }
 function endCall(notify){
   stopRing();
   clearInterval(callTimerInt); callSec=0;
   if(currentCall){ try{ currentCall.close(); }catch(e){} currentCall=null; }
+  incomingCall=null;
   document.getElementById("callScreen").classList.add("hidden");
   document.getElementById("remoteVideo").style.display="none";
   document.getElementById("localVideo").style.display="none";
-  document.getElementById("incomingBtns").style.display="flex";
-  document.getElementById("ongoingBtns").style.display="none";
-  let lv=document.getElementById("localVideo");
-  if(lv.srcObject){ lv.srcObject.getTracks().forEach(t=>t.stop()); lv.srcObject=null; }
+  document.getElementById("callPic").style.display="block";
+  let lv=document.getElementById("localVideo"); if(lv.srcObject){ lv.srcObject.getTracks().forEach(t=>t.stop()); lv.srcObject=null; }
+  let rv=document.getElementById("remoteVideo"); if(rv.srcObject){ rv.srcObject.getTracks().forEach(t=>t.stop()); rv.srcObject=null; }
+  let ra=document.getElementById("remoteAudio"); if(ra.srcObject){ ra.srcObject.getTracks().forEach(t=>t.stop()); ra.srcObject=null; }
+  document.getElementById("acceptBtn").classList.add("hidden");
 }
-function toggleCallMute(){
-  callMuted=!callMuted;
-  let lv=document.getElementById("localVideo");
-  if(lv.srcObject) lv.srcObject.getAudioTracks().forEach(t=>t.enabled=!callMuted);
-  alert(callMuted?"🔇 Mute হইছে":"🔊 Mute খুলছে");
-}
-function toggleSpeaker(){ alert("🔊 স্পিকার অন"); }
+// ✅ রিসিভ - এইটাই আসল ঠিক, আগে খালি অডিও নিতো, এখন ভিডিও হইলে ভিডিও নিবো
 function acceptCall(){
   if(!currentCall) return;
   stopRing();
-  document.getElementById("incomingBtns").style.display="none";
-  document.getElementById("ongoingBtns").style.display="flex";
+  document.getElementById("acceptBtn").classList.add("hidden");
   document.getElementById("callStatus").innerText="কানেক্ট হইতেছে...";
-  navigator.mediaDevices.getUserMedia({audio:true,video:false}).then(stream=>{
+  let isVideo=incomingIsVideo;
+  let getStream=isVideo?navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{width:{ideal:640},height:{ideal:480},facingMode:"user"}}):navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  getStream.then(stream=>{
+    if(isVideo){
+      let lv=document.getElementById("localVideo"); lv.srcObject=stream; lv.style.display="block"; lv.play().catch(()=>{});
+      document.getElementById("callPic").style.display="none";
+    }
     currentCall.answer(stream);
     currentCall.on("stream",remote=>{
-      document.getElementById("callStatus").innerText="কথা হইতেছে...";
-      startCallTimer(); // ✅ রিসিভের পর টাইমার চালু
-      let rv=document.getElementById("remoteVideo");
-      rv.srcObject=remote; rv.style.display="none"; rv.play().catch(()=>{});
+      stopRing();
+      document.getElementById("callStatus").innerText=isVideo?"ভিডিও কল চলতেছে...":"কথা হইতেছে...";
+      startCallTimer();
+      if(isVideo){
+        let rv=document.getElementById("remoteVideo"); rv.srcObject=remote; rv.style.display="block"; rv.play().catch(()=>{});
+      } else {
+        let ra=document.getElementById("remoteAudio"); ra.srcObject=remote; ra.play().catch(()=>{});
+      }
     });
   }).catch(()=>{ currentCall.answer(); startCallTimer(); });
 }
@@ -791,22 +726,21 @@ function callById(){
   initPeer(); makeCall(id);
 }
 function callThisUser(){
-  let target=viewedUser?viewedUser:(currentChatPhone?{name:currentChat, phone:currentChatPhone}:null);
+  let target=viewedUser?viewedUser:(currentChat?{name:currentChat}:null);
   if(!target){ alert("আগে কাউরে বাছো"); return; }
   let id=makeId(target.phone||"").replace("@","");
   initPeer(); makeCall(id,target.name,target.pic);
 }
+// ✅ অডিও কল - সুন্দর কইরা শুনা যাইবো
 function makeCall(peerId,name,pic){
   showCallScreen(name||"কল...",pic,false);
-  navigator.mediaDevices.getUserMedia({audio:true,video:false}).then(stream=>{
-    let call=peer.call(peerId,stream);
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}).then(stream=>{
+    let call=peer.call(peerId,stream,{metadata:{video:false}});
     currentCall=call;
     call.on("stream",remote=>{
       stopRing();
       document.getElementById("callStatus").innerText="কথা হইতেছে...";
-      startCallTimer(); // ✅ অপর পাশ রিসিভ করলে টাইমার চালু
-      let rv=document.getElementById("remoteVideo");
-      rv.srcObject=remote; rv.play().catch(()=>{});
+      let ra=document.getElementById("remoteAudio"); ra.srcObject=remote; ra.play().catch(()=>{});
     });
     call.on("close",()=>endCall(false));
     call.on("error",()=>{ alert("কল লাগে নাই - ঐ লোক অনলাইন নাই"); endCall(false); });
@@ -818,26 +752,25 @@ function videoCallById(){
   initPeer(); makeVideoCall(id);
 }
 function videoCallThisUser(){
-  let target=viewedUser?viewedUser:(currentChatPhone?{name:currentChat, phone:currentChatPhone}:null);
+  let target=viewedUser?viewedUser:(currentChat?{name:currentChat}:null);
   if(!target){ alert("আগে কাউরে বাছো"); return; }
   let id=makeId(target.phone||"").replace("@","");
   initPeer(); makeVideoCall(id,target.name,target.pic);
 }
+// ✅ ভিডিও কল - দুই ফোনে দুইজনরে দেখা যাইবো
 function makeVideoCall(peerId,name,pic){
-  showCallScreen(name||"ভিডিও কল...",pic,false);
-  navigator.mediaDevices.getUserMedia({audio:true,video:true}).then(stream=>{
-    let lv=document.getElementById("localVideo");
-    lv.srcObject=stream; lv.style.display="block"; lv.play().catch(()=>{});
-    let call=peer.call(peerId,stream);
+  showCallScreen(name||"ভিডিও কল...",pic,true);
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{width:{ideal:640},height:{ideal:480},facingMode:"user"}}).then(stream=>{
+    let lv=document.getElementById("localVideo"); lv.srcObject=stream; lv.style.display="block"; lv.play().catch(()=>{});
+    let call=peer.call(peerId,stream,{metadata:{video:true}});
     currentCall=call;
     call.on("stream",remote=>{
       stopRing();
       document.getElementById("callStatus").innerText="ভিডিও কল চলতেছে...";
-      startCallTimer(); // ✅ রিসিভের পর
-      let rv=document.getElementById("remoteVideo");
-      rv.srcObject=remote; rv.style.display="block"; rv.play().catch(()=>{});
+      let rv=document.getElementById("remoteVideo"); rv.srcObject=remote; rv.style.display="block"; rv.play().catch(()=>{});
     });
     call.on("close",()=>endCall(false));
+    call.on("error",()=>{ alert("ভিডিও কল লাগে নাই - ঐ লোক অনলাইন নাই"); endCall(false); });
   }).catch(()=>{ alert("ক্যামেরা / মাইক অন করো"); endCall(false); });
 }
 document.addEventListener("input",e=>{
@@ -851,11 +784,9 @@ document.getElementById("chatInput")?.addEventListener("keypress",e=>{ if(e.key=
 window.onload=()=>{
   let savedPhone=localStorage.getItem("noor_phone");
   let savedName=localStorage.getItem("noor_name");
-  if(savedPhone && savedName){
-    myPhone=savedPhone; myName=savedName; myPic=localStorage.getItem("noor_pic")||"";
-    saveMyUser(); initPeer(); listenFollow(); listenNotifications(); listenAllChats(); showPage("p4");
-  } else showPage("p1");
+  if(savedPhone && savedName){ myPhone=savedPhone; myName=savedName; myPic=localStorage.getItem("noor_pic")||""; initPeer(); listenFollow(); listenNotifications(); showPage("p4"); }
+  else showPage("p1");
 };
 </script>
 </body>
-</html> 
+</html>
