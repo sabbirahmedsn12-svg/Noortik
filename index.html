@@ -787,8 +787,10 @@ function endCall(notify){
 function toggleCallMute(){
   callMuted=!callMuted;
   let lv=document.getElementById("localVideo");
-  if(lv.srcObject) lv.srcObject.getAudioTracks().forEach(t=>t.enabled=!callMuted);
-  alert(callMuted?"🔇 Mute হইছে":"🔊 Mute খুলছে");
+  if(lv.srcObject){ lv.srcObject.getAudioTracks().forEach(t=>t.enabled=!callMuted); }
+  // alert আর দিও না, খালি বাটন বদলাও
+  let btn=document.getElementById("muteBtn");
+  if(btn) btn.innerHTML = callMuted ? "🔇" : "🎙️";
 }
 function toggleSpeaker(){ alert("🔊 স্পিকার অন"); }
 function acceptCall(){
@@ -797,23 +799,16 @@ function acceptCall(){
   document.getElementById("incomingBtns").style.display="none";
   document.getElementById("ongoingBtns").style.display="flex";
   document.getElementById("callStatus").innerText="কানেক্ট হইতেছে...";
-  navigator.mediaDevices.getUserMedia({audio:true, video: incomingIsVideo ? true : false}).then(stream=>{
-    if(incomingIsVideo){
-      let lv=document.getElementById("localVideo");
-      lv.srcObject=stream; lv.style.display="block"; lv.play().catch(()=>{});
-    }
-    currentCall.answer(stream);
-    currentCall.on("stream",remote=>{
-      stopRing();
-      document.getElementById("callStatus").innerText= incomingIsVideo ? "ভিডিও কল চলতেছে..." : "কথা হইতেছে...";
-      startCallTimer();
-      let rv=document.getElementById("remoteVideo");
-      rv.srcObject=remote;
-      if(incomingIsVideo){ rv.style.display="block"; rv.play().catch(()=>{}); }
-      else { rv.style.display="none"; }
-    });
-  }).catch(()=>{ alert("ক্যামেরা / মাইক অন করো"); endCall(false); });
-}
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}, video: incomingIsVideo}).then(stream=>{
+  let lv=document.getElementById("localVideo");
+  lv.srcObject=stream; lv.style.display="block"; lv.play();
+  currentCall.answer(stream);
+  if(incomingIsVideo){ lv.style.display="block"; } else { lv.style.display="none"; }
+  showCallUI(incomingIsVideo, incomingFrom);
+}).catch((e)=>{
+  console.log(e);
+  alert("ভাই, সেটিংসে গিয়া NoorTik অ্যাপে Microphone Allow করো");
+});
 function callById(){
   let id=document.getElementById("callIdInput").value.trim().replace("@","");
   if(!id){ alert("ID দাও"); return; }
