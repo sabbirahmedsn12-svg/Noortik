@@ -324,7 +324,7 @@ function goOTP(){
 }
 function verifyCode(){
   let code=[...document.querySelectorAll("#p2 .otp input")].map(i=>i.value).join("");
-  if(code!=="52021435"){ alert("ভুল কোড! ডেমো কোড 123456"); return; }
+  if(code!=="123456"){ alert("ভুল কোড! ডেমো কোড 123456"); return; }
   let saved = localStorage.getItem("noor_phone_"+myPhone);
   if(saved){ myName=localStorage.getItem("noor_name")||"User"; myPic=localStorage.getItem("noor_pic")||""; localStorage.setItem("noor_phone",myPhone); saveMyUser(); initPeer(); listenFollow(); listenNotifications(); listenAllChats(); showPage("p4"); }
   else showPage("p3");
