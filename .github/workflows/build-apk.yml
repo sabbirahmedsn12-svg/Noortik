@@ -26,7 +26,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli
-          npx cap init Noortik com.noortik.app --web-dir=. --npm-client=npm
+          npx cap init Noortik com.noortik.app --web-dir=.
           npx cap add android
           npx cap copy android
 
