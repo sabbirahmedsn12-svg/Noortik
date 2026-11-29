@@ -770,7 +770,9 @@ function declineCall(){
   if(currentCall){ try{ currentCall.close(); }catch(e){} }
   endCall(false);
 }
-function endCall(notify){
+function endCall(notify){  callMuted = false;
+  let mb = document.getElementById("muteBtn");
+  if(mb) mb.innerHTML = "🎤";
   stopRing();
   clearInterval(callTimerInt); callSec=0;
   if(currentCall){ try{ currentCall.close(); }catch(e){} currentCall=null; }
@@ -792,7 +794,7 @@ function toggleCallMute(){
   let btn=document.getElementById("muteBtn");
   if(btn) btn.innerHTML = callMuted ? "🔇" : "🎙️";
 }
-function toggleSpeaker(){ alert("🔊 স্পিকার অন"); }
+function toggleSpeaker(){)
 function acceptCall(){
   if(!currentCall) return;
   stopRing();
