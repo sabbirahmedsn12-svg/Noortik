@@ -845,5 +845,71 @@ function toggleSpeaker(){ isSpeakerOn=!isSpeakerOn; document.getElementById("spe
   });
   }
 </script>
+  <!-- Sabbir AI - Full Page - All GK Added -->
+<div id="sabbirAIBtn" onclick="openSabbirAI()" style="position:fixed; bottom:95px; right:16px; width:58px; height:58px; background:#FFD700; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 4px 15px rgba(0,0,0,0.5); z-index:999; cursor:pointer; border:3px solid #000;">🤖</div>
+
+<div id="sabbirAIBox" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:#000; z-index:1000; flex-direction:column;">
+  <div style="padding:15px; background:#FFD700; color:#000; display:flex; justify-content:space-between; align-items:center;">
+    <b>🤖 Sabbir AI</b>
+    <span onclick="closeSabbirAI()" style="font-size:26px; cursor:pointer;">✕</span>
+  </div>
+  <div id="aiMsgs" style="flex:1; overflow-y:auto; padding:10px; color:#fff;"></div>
+  <div style="display:flex; padding:10px; gap:8px; padding-bottom:20px;">
+    <input id="aiInput" placeholder="Sabbir AI কে কিছু জিজ্ঞাসা করো..." style="flex:1; padding:12px; border-radius:25px; border:none; outline:none;">
+    <button onclick="sendToAI()" style="background:#FFD700; border:none; width:50px; height:50px; border-radius:50%; font-size:20px;">➤</button>
+  </div>
+</div>
+
+<script>
+function openSabbirAI(){
+  document.getElementById("sabbirAIBox").style.display="flex";
+  if(document.getElementById("aiMsgs").innerHTML==""){
+    document.getElementById("aiMsgs").innerHTML += "<div style='background:#222; padding:10px; border-radius:12px; margin:5px;'>আসসালামু আলাইকুম ভাই! আমি Sabbir AI। আমারে বাংলাদেশের সব সাধারণ জ্ঞান জিজ্ঞাসা করো! 😊</div>";
+  }
+}
+function closeSabbirAI(){ document.getElementById("sabbirAIBox").style.display="none"; }
+
+function sendToAI(){
+  let inp = document.getElementById("aiInput");
+  let txt = inp.value.trim();
+  if(!txt) return;
+  let low = txt.toLowerCase();
+  let box = document.getElementById("aiMsgs");
+  box.innerHTML += "<div style='background:#FFD700; color:#000; padding:10px; border-radius:12px; margin:5px; text-align:right; margin-left:40px;'>"+txt+"</div>";
+  inp.value="";
+  
+  setTimeout(()=>{
+    let reply = "";
+    if(low.includes("আসসালামু") || low.includes("সালাম") || low.includes("হাই") || low.includes("hello") || low.includes("hi")) reply = "ওয়ালাইকুম আসসালাম ভাই! ❤️ কেমন আছো?";
+    else if(low.includes("কেমন") || low.includes("কেমনে") || low.includes("ভালো") || low.includes("ভাল")) reply = "আলহামদুলিল্লাহ ভাই, আমি ভালো আছি! তুমি কেমন আছো? 😊";
+    else if(low.includes("তোমার নাম")) reply = "আমার নাম Sabbir AI! আমারে বানাইছে Sabbir Ahmed।";
+    else if(low.includes("মালিক") || low.includes("অ্যাপের মালিক") || low.includes("এই অ্যাপ")) reply = "এই অ্যাপের মালিক হইলো Sabbir Ahmed! 👑 NoorTik এর বস!";
+    else if(low.includes("কে বানাই") || low.includes("বানাইছে")) reply = "আমারে বানাইছে NoorTik এর বস Sabbir Ahmed! 👑";
+    else if(low.includes("জনসংখ্যা")) reply = "বাংলাদেশের জনসংখ্যা প্রায় ১৭ কোটি ৭৮ লাখ! (১৭,৭৮,১৮,০৪৪ জন)";
+    else if(low.includes("আয়তন")) reply = "বাংলাদেশের আয়তন ১,৪৮,৪৬০ বর্গ কিলোমিটার!";
+    else if(low.includes("রাজধানী")) reply = "বাংলাদেশের রাজধানী ঢাকা!";
+    else if(low.includes("বিখ্যাত")) reply = "বাংলাদেশ সোনার বাংলা, কক্সবাজার, সুন্দরবন আর ইলিশ মাছের জন্য বিখ্যাত!";
+    else if(low.includes("সিলেট")) reply = "সিলেটের সৌন্দর্য জাফলং, বিছনাকান্দি, রাতারগুল, লালাখাল, সাদা পাথর আর চা বাগানে! 🌿";
+    else if(low.includes("আসন")) reply = "বাংলাদেশে সংসদে মোট আসন ৩৫০টি - ৩০০টি সরাসরি + ৫০টি মহিলা সংরক্ষিত!";
+    else if(low.includes("পৌরসভা")) reply = "বাংলাদেশে পৌরসভা ৩৩০টি!";
+    else if(low.includes("উপজেলা")) reply = "বাংলাদেশে উপজেলা ৫০০টি!";
+    else if(low.includes("জেলা")) reply = "বাংলাদেশে জেলা ৬৪টি!";
+    else if(low.includes("থানা")) reply = "বাংলাদেশে থানা প্রায় ৬৫২টি!";
+    else if(low.includes("গ্রাম")) reply = "বাংলাদেশে গ্রাম প্রায় ৮৭,৩১০টি!";
+    else if(low.includes("বিভাগ")) reply = "বাংলাদেশে বিভাগ ৮টি - ঢাকা, চট্টগ্রাম, সিলেট, খুলনা, রাজশাহী, বরিশাল, রংপুর, ময়মনসিংহ!";
+    else if(low.includes("ইউনিয়ন")) reply = "বাংলাদেশে ইউনিয়ন ৪,৫৯৯টি!";
+    else if(low.includes("সিটি")) reply = "বাংলাদেশে সিটি কর্পোরেশন ১৩টি!";
+    else if(low.includes("কি কর") || low.includes("কিতা কর")) reply = "তোমার লগে গল্প করতেছি ভাই! আর কি করতাম কও?";
+    else if(low.includes("ভাত") || low.includes("খাইছ")) reply = "না ভাই এখনো খাই নাই, তুমি খাইছো নি? 😋";
+    else if(low.includes("বিয়ে") || low.includes("প্রেম")) reply = "হাহা ভাই, এইসব বাদ দাও! পড়ালেখায় মন দাও! 😂";
+    else if(low.includes("ধন্যবাদ") || low.includes("thanks")) reply = "স্বাগতম ভাই! আর কিছু লাগলে কইও। ❤️";
+    else reply = "ভাই, তুমি কইছো '" + txt + "' - এইটা আমি বুঝছি। আমারে জিজ্ঞাসা করো যেমন - বাংলাদেশের জেলা কতটি?";
+
+    box.innerHTML += "<div style='background:#222; padding:10px; border-radius:12px; margin:5px; margin-right:40px;'>"+reply+"</div>";
+    box.scrollTop = box.scrollHeight;
+  }, 600);
+  box.scrollTop = box.scrollHeight;
+}
+</script>
 </body>
 </html>
