@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NoorTik</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;font-family:system-ui,Arial;overflow:hidden}
+.page{display:none;height:calc(100vh - 78px);overflow-y:auto;padding-bottom:20px}
+.page.active{display:block}
+.hidden{display:none!important}
+button{cursor:pointer;border:none}
+input,textarea{outline:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#000;position:sticky;top:0;z-index:10}
+.topbar b{font-size:24px;letter-spacing:1px}
+.topbar b span{color:#FFD700}
+.icon-btn{width:42px;height:42px;border-radius:50%;background:#222;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;position:relative}
+/* BOTTOM NAV - বড় */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:78px;background:#0a0a0a;border-top:1px solid #222;display:flex;align-items:center;justify-content:space-around;z-index:100;padding-bottom:6px}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;color:#aaa;font-size:12px;font-weight:600;width:20%}
+.nav-item.active{color:#FFD700}
+.nav-item .ic{font-size:28px;line-height:1}
+.plus-btn{width:58px;height:58px;background:#FFD700;border-radius:16px;color:#000;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:-28px;border:4px solid #000;box-shadow:0 4px 15px rgba(255,215,0,.4)}
+.badge{background:#FF3B30;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;font-weight:700}
+.login-box{padding:28px 22px;max-width:420px;margin:0 auto}
+.logo-big{text-align:center;font-size:52px;font-weight:900;margin:30px 0 5px}
+.logo-big span{color:#FFD700}
+.sub{text-align:center;color:#aaa;margin-bottom:30px}
+.field{width:100%;padding:15px;border-radius:14px;border:1px solid #333;background:#111;color:#fff;font-size:16px;margin-bottom:12px}
+.btn-gold{width:100%;padding:15px;border-radius:14px;background:#FFD700;color:#000;font-weight:800;font-size:16px}
+.btn-dark{width:100%;padding:14px;border-radius:14px;background:#222;color:#fff;font-weight:700;margin-top:10px}
+.post{margin-bottom:18px;background:#111;padding-bottom:10px}
+.post-head{display:flex;align-items:center;gap:10px;padding:10px}
+.post-head img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.post-media{width:100%;max-height:520px;object-fit:cover;background:#000}
+.post-actions{display:flex;gap:18px;padding:10px 12px;font-size:22px}
+.post-actions span{cursor:pointer}
+.post-cap{padding:0 12px;font-size:14px}
+.inbox-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #1a1a1a}
+.inbox-row img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.story-row{display:flex;gap:14px;overflow-x:auto;padding:12px 14px}
+#chatMessages{height:calc(100vh - 210px);overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg-wrap{display:flex;flex-direction:column;max-width:80%}
+.msg-wrap.me{align-self:flex-end;align-items:flex-end}
+.msg-wrap.other{align-self:flex-start}
+.msg{background:#222;padding:10px 13px;border-radius:16px;font-size:15px}
+.msg-wrap.me .msg{background:#FFD700;color:#000}
+.chat-input-bar{display:flex;gap:8px;padding:10px;background:#111;position:fixed;bottom:78px;left:0;right:0}
+.chat-input-bar input{flex:1;padding:12px;border-radius:25px;border:none;background:#222;color:#fff}
+#callScreen{position:fixed;inset:0;background:#111;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#remoteVideo,#localVideo{position:absolute;object-fit:cover}
+#remoteVideo{inset:0;width:100%;height:100%}
+#localVideo{width:110px;height:150px;right:14px;top:14px;border-radius:12px;border:2px solid #fff;z-index:5}
+.call-btn{width:62px;height:62px;border-radius:50%;background:#333;color:#fff;font-size:24px}
+.call-btn.end{background:#FF3B30;width:70px;height:70px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
+.grid img,.grid video{width:100%;aspect-ratio:1;object-fit:cover}
+</style>
+</head>
+<body>
+
+<!-- P1 LOGIN -->
+<div id="p1" class="page active">
+  <div class="login-box">
+    <div class="logo-big">Noor<span>Tik</span></div>
+    <p class="sub">ভিডিও দেখো • চ্যাট করো • কল করো</p>
+    <input id="regName" class="field" placeholder="তোমার নাম লিখো">
+    <input id="regPhone" class="field" placeholder="মোবাইল নাম্বার - 01XXXXXXXXX" inputmode="numeric">
+    <div id="otpBox" class="hidden">
+      <input id="otpInput" class="field" placeholder="OTP দাও - 12345678" inputmode="numeric">
+      <button class="btn-gold" onclick="verifyOTP()">ভেরিফাই করো ✅</button>
+    </div>
+    <button id="sendOtpBtn" class="btn-gold" onclick="sendOTP()">OTP পাঠাও 📩</button>
+    <p style="text-align:center;color:#888;font-size:13px;margin-top:14px">ডেমো OTP: <b style="color:#FFD700">12345678</b></p>
+  </div>
+</div>
+
+<!-- P4 HOME -->
+<div id="p4" class="page">
+  <div class="topbar"><b>Noor<span>Tik</span></b><div><button class="icon-btn" onclick="showPage('p5')">💬<span id="totalBadge" class="badge hidden" style="position:absolute;top:-4px;right:-4px">0</span></button></div></div>
+  <div id="feed"></div>
+</div>
+
+<!-- P2 YOUTUBE -->
+<div id="p2" class="page">
+  <div class="topbar"><b>You<span>Tube</span></b></div>
+  <div style="padding:10px"><input id="ytSearch" class="field" placeholder="YouTube এ খুঁজো..."><button class="btn-gold" onclick="searchYT()">খুঁজো 🔍</button></div>
+  <div id="ytList" style="padding:0 10px 10px"></div>
+</div>
+
+<!-- P3 UPLOAD -->
+<div id="p3" class="page">
+  <div class="topbar"><b>Up<span>load</span></b></div>
+  <div style="padding:16px">
+   <div style="display:flex;gap:10px">
+  <label style="flex:1;background:#111;border:2px dashed #FFD700;border-radius:16px;padding:25px;text-align:center">📷 ছবি নাও<input type="file" accept="image/*" onchange="previewUpload(event)" style="display:none"></label>
+  <label style="flex:1;background:#111;border:2px dashed #FFD700;border-radius:16px;padding:25px;text-align:center">🎥 ভিডিও নাও<input type="file" accept="video/*" onchange="previewUpload(event)" style="display:none"></label>
+   </div> 
+    <img id="upImg" style="width:100%;display:none;border-radius:14px;margin-top:12px">
+    <video id="upVideo" controls style="width:100%;display:none;border-radius:14px;margin-top:12px"></video>
+    <textarea id="captionInput" class="field" style="margin-top:12px" placeholder="ক্যাপশন লিখো..."></textarea>
+    <div id="progWrap" style="display:none;background:#222;height:10px;border-radius:10px;overflow:hidden;margin:10px 0"><div id="progBar" style="height:100%;width:0%;background:#FFD700"></div></div>
+    <p id="loadingText" style="display:none;text-align:center;color:#FFD700">আপলোড হইতেছে...</p>
+    <button class="btn-gold" onclick="doUpload()">পোস্ট করো 🚀</button>
+  </div>
+</div>
+
+<!-- P5 INBOX -->
+<div id="p5" class="page">
+  <div class="topbar"><b>In<span>box</span></b></div>
+  <div id="storyRow" class="story-row"></div>
+  <div id="inboxList"></div>
+</div>
+
+<!-- P6 MY PROFILE -->
+<div id="p6" class="page">
+  <div style="text-align:center;padding:20px">
+    <img id="myProfilePic" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #FFD700">
+    <h2 id="myName" style="margin-top:10px"></h2>
+    <p id="myUsername" style="color:#aaa"></p>
+    <p id="myPhone" style="color:#aaa;margin-top:4px"></p>
+    <p id="myCallIdProfile" style="color:#FFD700;margin-top:4px"></p>
+    <p style="margin-top:8px">❤️ মোট লাইক: <b id="myLikes">0</b></p>
+    <button class="btn-dark" onclick="logout()">লগআউট</button>
+  </div>
+  <div id="myGrid" class="grid"></div>
+</div>
+
+<!-- P8 CHAT -->
+<div id="p8" class="page">
+  <div class="topbar" style="gap:10px"><button class="icon-btn" onclick="showPage('p5')">←</button><div id="chatAvatar" style="width:42px;height:42px;border-radius:50%;overflow:hidden;background:#222"></div><div style="flex:1"><b id="chatName">নাম</b><br><span id="chatIdShow" style="font-size:12px;color:#aaa"></span></div><button class="icon-btn" onclick="callThisUser()">📞</button><button class="icon-btn" onclick="videoCallThisUser()">📹</button></div>
+  <div id="chatMessages"></div>
+  <div class="chat-input-bar">
+    <label style="font-size:22px;cursor:pointer">📷<input type="file" accept="image/*" onchange="sendChatImage(event)" style="display:none"></label>
+    <input id="chatInput" placeholder="মেসেজ লিখো...">
+    <button class="icon-btn" id="voiceBtn" style="background:#FFD700;color:#000" onmousedown="startVoice(event)" onmouseup="stopVoice(event)" ontouchstart="startVoice(event)" ontouchend="stopVoice(event)">🎤</button>
+    <button class="icon-btn" style="background:#FFD700;color:#000" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+<!-- P9 USER PROFILE -->
+<div id="p9" class="page">
+  <div style="text-align:center;padding:20px">
+    <img id="userBigPic" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #FFD700">
+    <h2 id="userProfileName"></h2><p id="userProfileId" style="color:#FFD700"></p><p id="userProfilePhone" style="color:#aaa"></p>
+    <div style="display:flex;gap:10px;margin-top:14px"><button id="followBtn" class="btn-gold" style="flex:1" onclick="toggleFollow()">+ Follow</button><button class="btn-dark" style="flex:1;margin:0" onclick="messageThisUser()">Message 💬</button></div>
+  </div>
+  <div id="userVideos" class="grid"></div>
+</div>
+
+<!-- BOTTOM NAV - বড় -->
+<div id="bottomNav" class="bottom-nav hidden">
+  <button class="nav-item active" onclick="showPage('p4',this)"><span class="ic">🏠</span>Home</button>
+  <button class="nav-item" onclick="showPage('p2',this)"><span class="ic">▶️</span>YouTube</button>
+  <button onclick="showPage('p3',this)"><div class="plus-btn">+</div></button>
+  <button class="nav-item" onclick="showPage('p5',this)"><span class="ic">💬</span>Inbox</button>
+  <button class="nav-item" onclick="showPage('p6',this)"><span class="ic">👤</span>Profile</button>
+</div>
+
+<!-- CALL SCREEN -->
+<div id="callScreen" class="hidden">
+  <video id="remoteVideo" autoplay playsinline style="display:none"></video>
+  <video id="localVideo" autoplay playsinline muted style="display:none"></video>
+  <div id="callAvatarBox" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+    <img id="callPic" style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:3px solid #FFD700">
+    <h2 id="callName">নাম</h2><p id="callStatus">কল যাইতেছে...</p><p id="callTimer" style="font-size:22px;color:#FFD700">00:00</p>
+  </div>
+  <div id="incomingBtns" style="display:none;gap:20px;margin-top:20px"><button class="call-btn" style="background:#FF3B30" onclick="declineCall()">✖️</button><button class="call-btn" style="background:#25D366" onclick="acceptCall()">📞</button></div>
+  <div id="ongoingControls" class="hidden" style="position:absolute;bottom:30px;display:flex;gap:14px;z-index:10"><button class="call-btn" id="muteBtn" onclick="toggleCallMute()">🎤</button><button class="call-btn" id="videoBtn" onclick="toggleVideo()">📹</button><button class="call-btn" id="speakerBtn" onclick="toggleSpeaker()">🔊</button><button class="call-btn end" onclick="endCall()">✖️</button></div>
+</div>
+<audio id="ringTone" loop><source src="https://actions.google.com/sounds/v1/alarms/phone_alert.ogg"></audio>
+<script>
+// ===== FIREBASE - তোমারটা বসানো =====
+const firebaseConfig = {
+  apiKey: "AIzaSyAqjh0wVy12bg8ZqOExgd23nKz1bMsLpo8",
+  authDomain: "noortik-fb633.firebaseapp.com",
+  databaseURL: "https://noortik-fb633-default-rtdb.firebaseio.com",
+  projectId: "noortik-fb633",
+  storageBucket: "noortik-fb633.firebasestorage.app",
+  messagingSenderId: "634756583073",
+  appId: "1:634756583073:web:dd6bd4d6c4395b5c302ae0",
+  measurementId: "G-BXJMFZ12KQ"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ===== YOUTUBE KEY - তোমারটা বসানো =====
+const YT_KEY = "AIzaSyCgPTQnJ6krPG7oYxOXiz0qZnnbK9b6Cno";
+YT_PLAYLIST = "PLYJc16k0NRzk"
+
+let myUid="", myName="", myPhone="", myPic="", myId="", generatedOTP="", currentChatUid="", currentChatName="", currentChatPic="", currentChatId="", viewingUid="", chatRef=null;
+
+function showPage(id, el){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(el){ document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active")); el.classList.add("active"); }
+  if(id==="p4") loadFeed();
+  if(id==="p5") loadInbox();
+  if(id==="p6") loadMyProfile();
+  if(id==="p2") loadYT();
+  window.scrollTo(0,0);
+}
+function makeId(){ return Math.floor(100000 + Math.random()*900000).toString(); }
+function makePic(name){ return "https://ui-avatars.com/api/?name="+encodeURIComponent(name)+"&background=FFD700&color=000&size=200"; }
+
+// ===== LOGIN / OTP =====
+function sendOTP(){
+  let name=document.getElementById("regName").value.trim();
+  let phone=document.getElementById("regPhone").value.trim();
+  if(!name){ alert("নাম দাও"); return; }
+  if(phone.length<10){ alert("সঠিক নাম্বার দাও"); return; }
+  generatedOTP = Math.floor(10000000 + Math.random()*90000000).toString();
+  myName=name; myPhone=phone;
+  document.getElementById("otpBox").classList.remove("hidden");
+  document.getElementById("sendOtpBtn").style.display="none";
+  alert("ডেমো OTP: "+generatedOTP+"\nঅথবা 12345678 দিলেও হইবো");
+}
+function verifyOTP(){
+  let code=document.getElementById("otpInput").value.trim();
+  if(code===generatedOTP || code==="12345678"){
+    let saved = localStorage.getItem("noortik_uid");
+    if(saved){
+      myUid=saved;
+      db.ref("users/"+myUid).once("value", s=>{
+        let u=s.val();
+        if(u){ myName=u.name; myPhone=u.phone; myPic=u.pic; myId=u.callId; finishLogin(); }
+        else createUser();
+      });
+    } else createUser();
+  } else alert("ভুল OTP! 12345678 দাও");
+}
+function createUser(){
+  myUid = "user_"+Date.now();
+  myId = makeId(); myPic = makePic(myName);
+  localStorage.setItem("noortik_uid", myUid);
+  db.ref("users/"+myUid).set({name:myName, phone:myPhone, pic:myPic, callId:myId, online:true, time:Date.now()}).then(()=>finishLogin());
+}
+function finishLogin(){
+  document.getElementById("bottomNav").classList.remove("hidden");
+  db.ref("users/"+myUid+"/online").set(true);
+  showPage("p4");
+  initPeer(); listenIncomingCall();
+}
+function logout(){ localStorage.removeItem("noortik_uid"); db.ref("users/"+myUid+"/online").set(false); location.reload(); }
+window.onload = ()=>{
+  let saved = localStorage.getItem("noortik_uid");
+  if(saved){
+    myUid=saved;
+    db.ref("users/"+myUid).once("value", s=>{
+      let u=s.val();
+      if(u){ myName=u.name; myPhone=u.phone; myPic=u.pic; myId=u.callId; finishLogin(); }
+      else { localStorage.removeItem("noortik_uid"); }
+    });
+  }
+};
+
+// ===== FEED =====
+function loadFeed(){
+  db.ref("posts").orderByChild("time").limitToLast(50).on("value", snap=>{
+    let arr=[]; snap.forEach(c=>{ let v=c.val(); v._key=c.key; arr.push(v); });
+    arr.reverse();
+    document.getElementById("feed").innerHTML = arr.map(p=>{
+      let likes = p.likes||[]; let liked = likes.includes(myUid);
+      let media = p.type==="video" ? `<video class="post-media" src="${p.url}" controls></video>` : `<img class="post-media" src="${p.url}">`;
+      return `<div class="post"><div class="post-head" onclick="openUserProfile('${p.uid}')"><img src="${p.userPic}"><div><b>${p.userName}</b><br><span style="font-size:12px;color:#aaa">${new Date(p.time).toLocaleString("bn-BD")}</span></div></div>${media}<div class="post-actions"><span onclick="likePost('${p._key}')"> ${liked?"❤️":"🤍"} ${likes.length}</span><span>💬</span><span>↗️</span></div><div class="post-cap"><b>${p.userName}</b> ${p.caption||""}</div></div>`;
+    }).join("") || `<p style="text-align:center;padding:40px;color:#888">এখনো কোনো পোস্ট নাই<br> + চাপ দিয়া প্রথম পোস্ট করো</p>`;
+  });
+}
+function likePost(key){
+  db.ref("posts/"+key+"/likes").once("value", s=>{
+    let likes=s.val()||[];
+    if(likes.includes(myUid)) likes=likes.filter(x=>x!==myUid); else likes.push(myUid);
+    db.ref("posts/"+key+"/likes").set(likes);
+  });
+}
+
+// ===== YOUTUBE =====
+async function loadYT(){
+  try{
+    let r=await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=20&playlistId=${YT_PLAYLIST}&key=${YT_KEY}`);
+    let d=await r.json();
+    if(!d.items) throw new Error();
+    document.getElementById("ytList").innerHTML = d.items.map(it=>`<div style="display:flex;gap:10px;margin-bottom:14px;background:#111;border-radius:12px;overflow:hidden"onclick="playVideo('${it.snippet.resourceId.videoId}')" ><img src="${it.snippet.thumbnails.medium.url}" style="width:140px;object-fit:cover"><div style="padding:8px"><b style="font-size:14px">${it.snippet.title}</b><br><span style="font-size:12px;color:#aaa">${it.snippet.channelTitle}</span></div></div>`).join("");
+  }catch(e){ document.getElementById("ytList").innerHTML=`<p style="text-align:center;padding:30px;color:#888">YouTube লোড হইতেছে না, Key চেক করো</p>`; }
+}
+async function searchYT(){
+  let q=document.getElementById("ytSearch").value.trim(); if(!q) return loadYT();
+  try{
+    let r=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=20&q=${encodeURIComponent(q)}&type=video&key=${YT_KEY}`);
+    let d=await r.json();
+    document.getElementById("ytList").innerHTML = d.items.map(it=>`<div style="display:flex;gap:10px;margin-bottom:14px;background:#111;border-radius:12px;overflow:hidden"onclick="playVideo('${it.id.videoId}')" ><img src="${it.snippet.thumbnails.medium.url}" style="width:140px;object-fit:cover"><div style="padding:8px"><b style="font-size:14px">${it.snippet.title}</b></div></div>`).join("");
+  }catch(e){ alert("YouTube Key লাগবো"); }
+}
+
+// ===== UPLOAD =====
+let uploadDataUrl="";
+function previewUpload(e){
+  let f=e.target.files[0]; if(!f) return;
+  let r=new FileReader();
+  r.onload=ev=>{
+    uploadDataUrl=ev.target.result;
+    if(f.type.startsWith("video")){ document.getElementById("upVideo").src=uploadDataUrl; document.getElementById("upVideo").style.display="block"; document.getElementById("upImg").style.display="none"; }
+    else { document.getElementById("upImg").src=uploadDataUrl; document.getElementById("upImg").style.display="block"; document.getElementById("upVideo").style.display="none"; }
+  }; r.readAsDataURL(f);
+}
+function doUpload(){
+  if(!uploadDataUrl){ alert("আগে ছবি / ভিডিও সিলেক্ট করো"); return; }
+  let caption=document.getElementById("captionInput").value.trim();
+  document.getElementById("progWrap").style.display="block"; document.getElementById("loadingText").style.display="block";
+  let w=0; let iv=setInterval(()=>{
+    w+=15; if(w>100) w=100; document.getElementById("progBar").style.width=w+"%";
+    if(w>=100){
+      clearInterval(iv);
+      let type=document.getElementById("upVideo").style.display==="block"?"video":"image";
+      let key=db.ref("posts").push().key;
+      db.ref("posts/"+key).set({uid:myUid,userName:myName,userPic:myPic,url:uploadDataUrl,caption:caption,type:type,time:Date.now(),likes:[]});
+      document.getElementById("progWrap").style.display="none"; document.getElementById("loadingText").style.display="none";
+      document.getElementById("captionInput").value=""; document.getElementById("upImg").style.display="none"; document.getElementById("upVideo").style.display="none"; uploadDataUrl="";
+      alert("আপলোড হইছে ✅"); showPage("p4");
+    }
+  },200);
+}
+// ===== PROFILE =====
+function loadMyProfile(){
+  document.getElementById("myProfilePic").src=myPic;
+  document.getElementById("myName").innerText=myName;
+  document.getElementById("myUsername").innerText="@"+myName.replace(/\s/g,"").toLowerCase();
+  document.getElementById("myPhone").innerText=myPhone;
+  document.getElementById("myCallIdProfile").innerText="Call ID: "+myId;
+  db.ref("posts").orderByChild("uid").equalTo(myUid).once("value", snap=>{
+    let arr=[]; snap.forEach(c=>arr.push(c.val()));
+    document.getElementById("myGrid").innerHTML=arr.reverse().map(p=>p.type==="video"?`<video src="${p.url}"></video>`:`<img src="${p.url}">`).join("") || `<p style="grid-column:span 3;text-align:center;padding:20px;color:#888">এখনো কোনো ভিডিও নাই</p>`;
+    let tl=0; arr.forEach(p=>tl+=(p.likes||[]).length); document.getElementById("myLikes").innerText=tl;
+  });
+}
+function openUserProfile(uid){
+  if(uid===myUid){ showPage("p6"); return; }
+  viewingUid=uid;
+  db.ref("users/"+uid).once("value", snap=>{
+    let u=snap.val(); if(!u) return;
+    currentChatUid=uid; currentChatName=u.name; currentChatPic=u.pic; currentChatId=u.callId;
+    document.getElementById("userBigPic").src=u.pic;
+    document.getElementById("userProfileName").innerText=u.name;
+    document.getElementById("userProfileId").innerText="Call ID: "+u.callId;
+    document.getElementById("userProfilePhone").innerText=u.phone;
+    db.ref("follows/"+myUid+"/"+uid).once("value", s=>{
+      document.getElementById("followBtn").innerText=s.exists()?"✓ Following":"+ Follow";
+    });
+    db.ref("posts").orderByChild("uid").equalTo(uid).once("value", snap2=>{
+      let arr=[]; snap2.forEach(c=>arr.push(c.val()));
+      document.getElementById("userVideos").innerHTML=arr.reverse().map(p=>p.type==="video"?`<video src="${p.url}"></video>`:`<img src="${p.url}">`).join("");
+    });
+    showPage("p9");
+  });
+}
+function toggleFollow(){
+  if(!viewingUid) return;
+  db.ref("follows/"+myUid+"/"+viewingUid).once("value", s=>{
+    if(s.exists()) db.ref("follows/"+myUid+"/"+viewingUid).remove(); else db.ref("follows/"+myUid+"/"+viewingUid).set(true);
+    openUserProfile(viewingUid);
+  });
+}
+function messageThisUser(){ if(viewingUid) openChat(viewingUid, currentChatName, currentChatPic, currentChatId); }
+
+// ===== INBOX =====
+function loadInbox(){
+  db.ref("users").once("value", snap=>{
+    let users=snap.val()||{};
+    let story=document.getElementById("storyRow");
+    story.innerHTML=`<div style="text-align:center;flex-shrink:0" onclick="showPage('p3')"><div style="width:60px;height:60px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-size:24px;border:2px dashed #FFD700">+</div><div style="font-size:11px;margin-top:4px">তোমার Story</div></div>`+Object.keys(users).filter(uid=>uid!==myUid).map(uid=>{let u=users[uid]; return `<div style="text-align:center;flex-shrink:0" onclick="openUserProfile('${uid}')"><img src="${u.pic}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #FFD700"><div style="font-size:11px;margin-top:4px">${u.name.split(" ")[0]}</div></div>`;}).join("");
+    let html="", total=0;
+    Object.keys(users).forEach(uid=>{
+      if(uid===myUid) return; let u=users[uid];
+      let chatId=getChatId(myUid,uid);
+      let last=localStorage.getItem("last_"+chatId)||"হাই 👋";
+      let unread=parseInt(localStorage.getItem("unread_"+chatId)||"0"); total+=unread;
+      html+=`<div class="inbox-row" onclick="openChat('${uid}','${u.name}','${u.pic}','${u.callId}')"><div style="position:relative"><img src="${u.pic}"><span style="position:absolute;bottom:2px;right:2px;width:12px;height:12px;border-radius:50%;background:${u.online?'#25D366':'#888'};border:2px solid #000"></span></div><div style="flex:1"><b>${u.name}</b><br><span style="color:#aaa;font-size:13px">${last.slice(0,30)}</span></div><div style="text-align:right"><span style="font-size:11px;color:#aaa">${u.online?'Online':'Offline'}</span><br>${unread>0?`<span class="badge" style="margin-top:4px">${unread}</span>`:""}</div></div>`;
+    });
+    document.getElementById("inboxList").innerHTML=html||`<p style="text-align:center;padding:30px;color:#888">এখনো কেউ নাই</p>`;
+    let tb=document.getElementById("totalBadge");
+    if(total>0){ tb.innerText=total; tb.classList.remove("hidden"); } else tb.classList.add("hidden");
+  });
+}
+
+// ===== CHAT =====
+function getChatId(a,b){ return a<b?a+"_"+b:b+"_"+a; }
+function openChat(uid,name,pic,callId){
+  currentChatUid=uid; currentChatName=name; currentChatPic=pic; currentChatId=callId;
+  document.getElementById("chatName").innerText=name;
+  document.getElementById("chatAvatar").innerHTML=`<img src="${pic}" style="width:100%;height:100%;object-fit:cover">`;
+  document.getElementById("chatIdShow").innerText="ID: "+callId;
+  let chatId=getChatId(myUid,uid);
+  localStorage.setItem("unread_"+chatId,"0");
+  showPage("p8");
+  if(chatRef) chatRef.off();
+  chatRef=db.ref("chats/"+chatId);
+  chatRef.limitToLast(100).on("value", snap=>{
+    let box=document.getElementById("chatMessages"); box.innerHTML="";
+    snap.forEach(c=>{
+      let m=c.val(); let isMe=m.from===myUid;
+      let time=new Date(m.time).toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"});
+      if(m.type==="image") box.innerHTML+=`<div class="msg-wrap ${isMe?'me':'other'}"><img src="${m.text}" style="max-width:70%;border-radius:14px"><span style="font-size:11px;color:#888">${time}</span></div>`;
+      else if(m.type==="voice") box.innerHTML+=`<div class="msg-wrap ${isMe?'me':'other'}"><audio src="${m.text}" controls style="max-width:220px"></audio><span style="font-size:11px;color:#888">${time}</span></div>`;
+      else box.innerHTML+=`<div class="msg-wrap ${isMe?'me':'other'}"><div class="msg">${m.text}</div><span style="font-size:11px;color:#888">${time} ${isMe?'✓✓':''}</span></div>`;
+    });
+    box.scrollTop=box.scrollHeight;
+  });
+}
+function sendMsg(){
+  let inp=document.getElementById("chatInput"); let txt=inp.value.trim(); if(!txt||!currentChatUid) return;
+  let chatId=getChatId(myUid,currentChatUid);
+  db.ref("chats/"+chatId).push({from:myUid,text:txt,type:"text",time:Date.now()});
+  localStorage.setItem("last_"+chatId,txt); inp.value="";
+}
+document.addEventListener("keydown", e=>{ if(e.key==="Enter" && document.getElementById("p8").classList.contains("active")) sendMsg(); });
+function sendChatImage(e){
+  let f=e.target.files[0]; if(!f) return;
+  let r=new FileReader(); r.onload=ev=>{
+    let chatId=getChatId(myUid,currentChatUid);
+    db.ref("chats/"+chatId).push({from:myUid,text:ev.target.result,type:"image",time:Date.now()});
+    localStorage.setItem("last_"+chatId,"📷 ছবি");
+  }; r.readAsDataURL(f);
+}
+let mediaRec=null, voiceChunks=[];
+async function startVoice(e){ e.preventDefault(); try{ let s=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRec=new MediaRecorder(s); voiceChunks=[]; mediaRec.ondataavailable=ev=>voiceChunks.push(ev.data); mediaRec.start(); document.getElementById("voiceBtn").style.background="#FF3B30"; }catch(err){ alert("মাইক পারমিশন দাও"); } }
+function stopVoice(e){ e.preventDefault(); if(!mediaRec) return; mediaRec.onstop=()=>{ let blob=new Blob(voiceChunks,{type:"audio/webm"}); let r=new FileReader(); r.onload=ev=>{ let chatId=getChatId(myUid,currentChatUid); db.ref("chats/"+chatId).push({from:myUid,text:ev.target.result,type:"voice",time:Date.now()}); localStorage.setItem("last_"+chatId,"🎤 ভয়েস"); }; r.readAsDataURL(blob); }; mediaRec.stop(); document.getElementById("voiceBtn").style.background="#FFD700"; }
+ // ===== CALL =====
+let peer=null, currentCall=null, localStream=null, callTimerInt=null, callSeconds=0, isMuted=false, isVideoOn=true, isSpeaker=false, incomingCallData=null, isVideoCall=false;
+function initPeer(){
+  if(peer) return;
+  peer=new Peer(myId,{host:"0.peerjs.com",port:443,path:"/",secure:true});
+  peer.on("call", call=>{
+    incomingCallData=call; isVideoCall=call.metadata?.video||false;
+    db.ref("users/"+call.metadata.fromUid).once("value", s=>{
+      let u=s.val()||{name:"Unknown",pic:""};
+      document.getElementById("callPic").src=u.pic;
+      document.getElementById("callName").innerText=u.name;
+      document.getElementById("callStatus").innerText=isVideoCall?"ভিডিও কল আসতেছে...":"ভয়েস কল আসতেছে...";
+      document.getElementById("callScreen").classList.remove("hidden");
+      document.getElementById("incomingBtns").style.display="flex";
+      document.getElementById("ongoingControls").classList.add("hidden");
+      try{ document.getElementById("ringTone").play(); }catch(e){}
+    });
+  });
+}
+function callThisUser(){ if(!currentChatUid){ alert("আগে কাউকে সিলেক্ট করো"); return; } startCall(false); }
+function videoCallThisUser(){ if(!currentChatUid){ alert("আগে কাউকে সিলেক্ট করো"); return; } startCall(true); }
+async function startCall(video){
+  isVideoCall=video; initPeer();
+  try{ localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:video}); }catch(e){ alert("মাইক / ক্যামেরা পারমিশন দাও"); return; }
+  document.getElementById("callPic").src=currentChatPic;
+  document.getElementById("callName").innerText=currentChatName;
+  document.getElementById("callStatus").innerText=video?"ভিডিও কল যাইতেছে...":"কল যাইতেছে...";
+  document.getElementById("callScreen").classList.remove("hidden");
+  document.getElementById("incomingBtns").style.display="none";
+  document.getElementById("ongoingControls").classList.remove("hidden"); document.getElementById("ongoingControls").style.display="flex";
+  if(video){ document.getElementById("localVideo").srcObject=localStream; document.getElementById("localVideo").style.display="block"; document.getElementById("callAvatarBox").style.display="none"; }
+  try{ document.getElementById("ringTone").play(); }catch(e){}
+  setTimeout(()=>{
+    if(!peer||!peer.open){ alert("কানেকশন হইতেছে, আবার চেষ্টা করো"); return; }
+    let call=peer.call(currentChatId, localStream, {metadata:{fromUid:myUid,video:video}});
+    currentCall=call;
+    call.on("stream", stream=>{ document.getElementById("ringTone").pause(); document.getElementById("callStatus").innerText="কথা হইতেছে..."; startTimer(); if(video){ document.getElementById("remoteVideo").srcObject=stream; document.getElementById("remoteVideo").style.display="block"; } });
+    call.on("close", ()=>endCall(true));
+  },800);
+  db.ref("calls/"+currentChatUid).set({fromUid:myUid,fromName:myName,fromPic:myPic,video:video,time:Date.now()});
+}
+async function acceptCall(){
+  document.getElementById("ringTone").pause();
+  document.getElementById("incomingBtns").style.display="none";
+  document.getElementById("ongoingControls").classList.remove("hidden"); document.getElementById("ongoingControls").style.display="flex";
+  try{
+    localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:isVideoCall});
+    if(isVideoCall){ document.getElementById("localVideo").srcObject=localStream; document.getElementById("localVideo").style.display="block"; document.getElementById("callAvatarBox").style.display="none"; }
+    incomingCallData.answer(localStream); currentCall=incomingCallData;
+    document.getElementById("callStatus").innerText="কথা হইতেছে..."; startTimer();
+    currentCall.on("stream", stream=>{ if(isVideoCall){ document.getElementById("remoteVideo").srcObject=stream; document.getElementById("remoteVideo").style.display="block"; } });
+    currentCall.on("close", ()=>endCall(true));
+  }catch(e){ alert("পারমিশন দাও"); endCall(true); }
+}
+function declineCall(){ document.getElementById("ringTone").pause(); if(incomingCallData) incomingCallData.close(); endCall(true); }
+function endCall(silent){
+  document.getElementById("ringTone").pause(); clearInterval(callTimerInt); callSeconds=0; document.getElementById("callTimer").innerText="00:00";
+  if(currentCall) try{ currentCall.close(); }catch(e){}
+  if(localStream) localStream.getTracks().forEach(t=>t.stop());
+  document.getElementById("callScreen").classList.add("hidden");
+  document.getElementById("remoteVideo").style.display="none"; document.getElementById("localVideo").style.display="none"; document.getElementById("callAvatarBox").style.display="flex";
+  if(!silent && currentChatUid) db.ref("calls/"+currentChatUid).remove();
+}
+function startTimer(){ clearInterval(callTimerInt); callTimerInt=setInterval(()=>{ callSeconds++; let m=String(Math.floor(callSeconds/60)).padStart(2,"0"); let s=String(callSeconds%60).padStart(2,"0"); document.getElementById("callTimer").innerText=m+":"+s; },1000); }
+function toggleCallMute(){ if(!localStream) return; isMuted=!isMuted; localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted); document.getElementById("muteBtn").style.background=isMuted?"#FF3B30":"#333"; }
+function toggleVideo(){ if(!localStream) return; isVideoOn=!isVideoOn; localStream.getVideoTracks().forEach(t=>t.enabled=isVideoOn); }
+function toggleSpeaker(){ isSpeaker=!isSpeaker; document.getElementById("speakerBtn").style.background=isSpeaker?"#25D366":"#333"; }
+function listenIncomingCall(){ db.ref("calls/"+myUid).on("value", snap=>{ let c=snap.val(); if(c && c.fromUid!==myUid){ console.log("Incoming",c.fromName); } }); }
+</script>
+  <div id="playerBox" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:black; z-index:999;">
+<button onclick="closePlayer()" style="color:white; font-size:22px; padding:10px;">✕ বন্ধ করো</button>
+<iframe id="ytPlayer" width="100%" height="90%" frameborder="0" allowfullscreen></iframe>
+</div>
+<script>
+function playVideo(id){
+ document.getElementById("playerBox").style.display="block";
+ document.getElementById("ytPlayer").src="https://www.youtube.com/embed/"+id+"?autoplay=1";
+}
+function closePlayer(){
+ document.getElementById("playerBox").style.display="none";
+ document.getElementById("ytPlayer").src="";
+}
+</script>
+</body>
+</html> 
