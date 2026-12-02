@@ -1040,5 +1040,108 @@ profileInput.onchange=()=>{
 let saved=localStorage.getItem('my_profile_pic');
 if(saved){ document.querySelectorAll('img').forEach(img=>img.src=saved); }
  </script>
+ <script>
+// ===== NoorTik FIX - Profile + Story - Sabbir ভাইর লাগি =====
+
+// 1. প্রোফাইল ফটো বদলানো - এই ফাংশনটাই আছিলো না
+function changeProfilePic(input){
+  if(!input.files || !input.files[0]) return;
+  let f = input.files[0];
+  let r = new FileReader();
+  r.onload = function(e){
+    myPic = e.target.result;
+    // সাথে সাথে স্ক্রিনে দেখানো
+    document.getElementById("myProfilePic").src = myPic;
+    // Firebase এ সেভ - যাতে অন্য ফোনেও দেখা যায়
+    if(myUid && typeof db !== "undefined"){
+      db.ref("users/"+myUid+"/pic").set(myPic);
+    }
+    // নিজের সব পোস্টের ফটোও বদলানো
+    if(myUid && typeof db !== "undefined"){
+      db.ref("posts").orderByChild("uid").equalTo(myUid).once("value", snap=>{
+        snap.forEach(c=>{ db.ref("posts/"+c.key+"/userPic").set(myPic); });
+      });
+    }
+    alert("প্রোফাইল ফটো বদলাই গেছে! ✅");
+  };
+  r.readAsDataURL(f);
+}
+
+// 2. Story সিস্টেম
+let storyFileInput = document.createElement('input');
+storyFileInput.type = 'file';
+storyFileInput.accept = 'image/*,video/*';
+storyFileInput.style.display = 'none';
+document.body.appendChild(storyFileInput);
+
+// Inbox এ "তোমার Story" তে চাপ দিলে ফাইল খুলবো
+document.addEventListener('click', function(e){
+  let t = e.target;
+  // তোমার Story বাটন খুঁজা
+  if(t.innerText && t.innerText.trim() === "তোমার Story"){
+    e.stopPropagation();
+    storyFileInput.click();
+  }
+  // অন্যের Story দেখা
+  if(t.closest && t.closest('[data-story-uid]')){
+    let uid = t.closest('[data-story-uid]').getAttribute('data-story-uid');
+    viewStory(uid);
+  }
+});
+
+storyFileInput.onchange = function(){
+  let f = storyFileInput.files[0]; if(!f) return;
+  let r = new FileReader();
+  r.onload = function(e){
+    let story = { uid: myUid, name: myName, pic: myPic, url: e.target.result, type: f.type.startsWith('video') ? 'video' : 'image', time: Date.now() };
+    if(typeof db !== "undefined"){
+      db.ref("stories").push(story).then(()=>{
+        alert("Story পোস্ট হই গেছে! ✅");
+        loadInbox();
+      });
+    }
+  };
+  r.readAsDataURL(f);
+};
+
+function viewStory(uid){
+  if(typeof db === "undefined") return;
+  db.ref("stories").orderByChild("uid").equalTo(uid).once("value", snap=>{
+    let arr=[]; snap.forEach(c=>arr.push(c.val()));
+    if(arr.length===0){ alert("এখনো কোনো Story নাই"); return; }
+    let last = arr[arr.length-1];
+    let box = document.createElement('div');
+    box.style = "position:fixed;inset:0;background:black;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15px";
+    box.innerHTML = `<div style="display:flex;gap:10px;align-items:center;width:100%"><img src="${last.pic}" style="width:44px;height:44px;border-radius:50%;object-fit:cover"><b>${last.name}</b><button onclick="this.parentElement.parentElement.remove()" style="margin-left:auto;background:#FFD700;border:none;padding:8px 14px;border-radius:20px;font-weight:bold">✕ বন্ধ করো</button></div>` + (last.type==='video' ? `<video src="${last.url}" controls autoplay style="width:100%;max-height:80vh;border-radius:12px;margin-top:10px"></video>` : `<img src="${last.url}" style="width:100%;max-height:80vh;object-fit:contain;border-radius:12px;margin-top:10px">`);
+    document.body.appendChild(box);
+  });
+}
+
+// 3. পুরান StoryRow কে নতুন Story দিয়া বদলানো
+let oldLoadInbox = loadInbox;
+loadInbox = function(){
+  oldLoadInbox();
+  // ১ সেকেন্ড বাদে Story গুলা আপডেট করি
+  setTimeout(()=>{
+    if(typeof db === "undefined") return;
+    db.ref("stories").once("value", snap=>{
+      let byUser = {};
+      snap.forEach(c=>{ let s=c.val(); if(Date.now()-s.time < 24*60*60*1000) byUser[s.uid]=s; });
+      let storyEl = document.getElementById("storyRow");
+      if(!storyEl) return;
+      let myStoryHtml = `<div style="text-align:center;flex-shrink:0"><div onclick="document.querySelector('input[type=file]')" style="width:60px;height:60px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-size:24px;border:2px dashed #FFD700;cursor:pointer">+</div><div style="font-size:11px;margin-top:4px">তোমার Story</div></div>`;
+      // তোমার Story তে চাপ দিলে ফাইল খুলবো - উপরের click listener সামলাইবো
+      storyEl.querySelectorAll('[data-story-uid]').forEach(el=>{
+        let uid = el.getAttribute('data-story-uid');
+        if(byUser[uid]){
+          el.style.border = "3px solid #FFD700";
+          el.style.borderRadius = "50%";
+          el.style.padding = "2px";
+        }
+      });
+    });
+  }, 1000);
+};
+ </script>
 </body>
 </html>
