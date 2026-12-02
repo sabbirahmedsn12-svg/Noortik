@@ -953,5 +953,40 @@ btn.addEventListener("touchmove", function(e){
   }
 }, {passive:false});
   </script>
+ <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAqjh0wVy12bg8ZqOExgd23nKz1bMsLpo8",
+  authDomain: "noortik-fb633.firebaseapp.com",
+  projectId: "noortik-fb633",
+  storageBucket: "noortik-fb633.firebasestorage.app",
+  messagingSenderId: "634756583073",
+  appId: "1:634756583073:web:390cb8b669409c55302ae0",
+  measurementId: "G-C9XJEXPQ3P"
+};
+const app = initializeApp(firebaseConfig);
+const messaging = getMessaging(app);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/firebase-messaging-sw.js').then(() => {
+    console.log('SW Registered');
+  });
+}
+
+Notification.requestPermission().then((permission) => {
+  if (permission === 'granted') {
+    getToken(messaging, { vapidKey: 'BJXCn3Qo0OgUw_TOLMFeP_5KlpaWIVXJGwqmLQkeQNJNL-WzCTWjnEIFUuVTiiq85-FiVU8VaNHtT7Fs2Arrjl0' }).then((token) => {
+      console.log('FCM Token:', token);
+      localStorage.setItem('fcm_token', token);
+    });
+  }
+});
+
+onMessage(messaging, (payload) => {
+  alert(payload.notification.title + ': ' + payload.notification.body);
+});
+ </script>
 </body>
 </html>
