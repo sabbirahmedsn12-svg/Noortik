@@ -1238,5 +1238,146 @@ function goToGmailLogin(){
   // পর্ব ২ তে এইখানে Google Login বসবো
 }
 </script>
+ <!-- ===== পর্ব ২: Gmail Login ===== -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+<style>
+#gmailLoginBox{position:fixed;inset:0;background:#000;z-index:9997;display:none;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center}
+.gmail-card{width:100%;max-width:340px;background:#111;border:1px solid #222;border-radius:20px;padding:22px}
+</style>
+
+<div id="gmailLoginBox">
+  <div style="font-size:52px;font-weight:900">Noor<span style="color:#FFD700">Tik</span></div>
+  <p style="color:#aaa;margin:8px 0 20px">তোমার Gmail দিয়া Profile বানাও</p>
+  <div class="gmail-card">
+    <img id="gmailPreviewPic" src="https://ui-avatars.com/api/?name=G&background=FFD700&color=000&size=200" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #FFD700">
+    <h3 style="margin-top:10px">Gmail Login</h3>
+    <p style="color:#888;font-size:13px;margin:6px 0 16px">ফোনে থাকা Gmail গুলা দেখাইবো,<br>১টা সিলেক্ট করলেই Profile হই যাইবো</p>
+    <button onclick="loginWithGmail()" style="width:100%;padding:14px;border-radius:12px;background:#fff;color:#000;font-weight:800;border:none;font-size:15px">📧 Gmail দিয়া Login করো</button>
+    <button onclick="closeGmailLogin()" style="width:100%;padding:12px;border-radius:12px;background:#222;color:#fff;font-weight:700;margin-top:10px;border:none">পরে করমু - Free তে থাকি</button>
+    <p id="gmailStatus" style="color:#FFD700;font-size:13px;margin-top:12px"></p>
+  </div>
+</div>
+
+<script>
+// ===== পর্ব ২ - Gmail Login - আগের কোডে হাত দেওয়া হয় নাই =====
+
+// Profile বাটনে চাপ দিলে Gmail Login দেখানো
+(function(){
+  // পুরান Profile বাটন খুঁজা - Bottom Nav এর Profile
+  let navBtns = document.querySelectorAll(".nav-item");
+  navBtns.forEach(btn=>{
+    if(btn.innerText.includes("Profile")){
+      // পুরান onclick রাখিয়া নতুন লজিক যোগ করি
+      btn.addEventListener("click", function(e){
+        // যদি Gmail / UID দিয়া Login করা না থাকে, তাইলে Gmail Login দেখাও
+        if(!localStorage.getItem("noortik_gmail") && !localStorage.getItem("noortik_uid")){
+          // Guest হইলে Gmail Login দেখাও
+          if(myUid && myUid.startsWith("guest_")){
+            setTimeout(()=>{ document.getElementById("gmailLoginBox").style.display="flex"; },300);
+          }
+        }
+      });
+    }
+  });
+})();
+
+// পর্ব ১ এর goToGmailLogin ফাংশনরে নতুন করিয়া লিখলাম
+function goToGmailLogin(){
+  document.getElementById("freeEntryBox").style.display="none";
+  document.getElementById("gmailLoginBox").style.display="flex";
+}
+function closeGmailLogin(){
+  document.getElementById("gmailLoginBox").style.display="none";
+  // Free তে ফিরিয়া যাও
+  if(!myUid) enterFree(); else showPage("p4");
+}
+
+function loginWithGmail(){
+  document.getElementById("gmailStatus").innerText = "Gmail লোড হইতেছে... একটু দাঁড়াও...";
+  try{
+    // Firebase Auth চালু করা
+    if(!firebase.apps.length){ alert("Firebase লোড অইছে না, আবার চেষ্টা করো"); return; }
+    let provider = new firebase.auth.GoogleAuthProvider();
+    provider.addScope('profile');
+    provider.addScope('email');
+    // এই লাইনটাই ফোনের সব Gmail দেখায়
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    firebase.auth().signInWithPopup(provider).then((result)=>{
+      let user = result.user;
+      let gmail = user.email;
+      let name = user.displayName || gmail.split("@")[0];
+      let pic = user.photoURL || "https://ui-avatars.com/api/?name="+encodeURIComponent(name)+"&background=FFD700&color=000&size=200";
+
+      // Profile ID বানানো - Gmail দিয়া
+      let cleanGmail = gmail.replace(/[^a-zA-Z0-9]/g,"_");
+      let newUid = "gmail_"+cleanGmail;
+
+      // আগের Guest ডিলিট করিয়া নতুন Gmail ID বসানো
+      let oldGuest = myUid;
+      myUid = newUid; myName = name; myPhone = gmail; myPic = pic;
+      myId = localStorage.getItem("noortik_guest_callid") || Math.floor(100000+Math.random()*900000).toString();
+
+      localStorage.setItem("noortik_gmail", gmail);
+      localStorage.setItem("noortik_uid", newUid);
+      localStorage.setItem("noortik_gmail_name", name);
+      localStorage.setItem("noortik_gmail_pic", pic);
+      localStorage.setItem("noortik_guest_callid", myId);
+
+      // Firebase এ সেভ - যাতে Call যায়
+      if(typeof db!=="undefined"){
+        db.ref("users/"+myUid).set({name:name, phone:gmail, pic:pic, callId:myId, gmail:gmail, online:true, lastSeen:Date.now(), time:Date.now()});
+        if(oldGuest && oldGuest.startsWith("guest_")) db.ref("users/"+oldGuest).remove();
+        db.ref("users/"+myUid).onDisconnect().update({online:false});
+      }
+
+      document.getElementById("gmailStatus").innerText = "হই গেছে! ✅ স্বাগতম "+name;
+      document.getElementById("gmailPreviewPic").src = pic;
+
+      setTimeout(()=>{
+        document.getElementById("gmailLoginBox").style.display="none";
+        document.getElementById("bottomNav").classList.remove("hidden");
+        // Profile পেজে নিয়া যাও - যাতে নিজের Profile দেখে
+        if(typeof showPage==="function") showPage("p6");
+        if(typeof loadMyProfile==="function") loadMyProfile();
+        // Call সিস্টেম নতুন ID দিয়া আবার চালু
+        if(typeof initPeer==="function"){ try{ peer=null; peerOpen=false; }catch(e){} initPeer(); }
+        if(typeof listenIncomingCall==="function") listenIncomingCall();
+        alert("Gmail Login হই গেছে! ✅\n"+name+"\n"+gmail);
+      },800);
+
+    }).catch((err)=>{
+      console.log(err);
+      document.getElementById("gmailStatus").innerText = "হয় নাই, আবার চেষ্টা করো";
+      // যদি Popup Block হয়, তাইলে Redirect দিয়া চেষ্টা
+      if(err.code==="auth/popup-blocked" || err.code==="auth/popup-closed-by-user"){
+        alert("পপআপ বন্ধ হই গেছে। আবার চাপ দাও, আর Allow করো।");
+      } else {
+        alert("Gmail Login এ সমস্যা: "+err.message+"\n\nFirebase Console এ Google Login চালু আছে নি চেক করো ভাই।");
+      }
+    });
+  }catch(e){
+    alert("Gmail Login লোড অইছে না: "+e.message);
+  }
+}
+
+// পেজ খুললেই Gmail Login থাকলে অটো ঢুকা
+window.addEventListener("load", ()=>{
+  let g = localStorage.getItem("noortik_gmail");
+  if(g){
+    myUid = localStorage.getItem("noortik_uid");
+    myName = localStorage.getItem("noortik_gmail_name");
+    myPhone = g;
+    myPic = localStorage.getItem("noortik_gmail_pic");
+    myId = localStorage.getItem("noortik_guest_callid");
+    // পুরান finishLogin এর মতনই, কিন্তু Gmail দিয়া
+    setTimeout(()=>{
+      document.getElementById("freeEntryBox").style.display="none";
+      document.getElementById("gmailLoginBox").style.display="none";
+    },500);
+  }
+});
+</script>
 </body>
 </html>
