@@ -1143,5 +1143,100 @@ loadInbox = function(){
   }, 1000);
 };
  </script>
+ <!-- ===== পর্ব ১: Loading + Free Entry + For You ===== -->
+<style>
+#freeEntryBox{position:fixed;inset:0;background:#000;z-index:9998;display:none;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center}
+#freeEntryBox .bigLogo{font-size:60px;font-weight:900}
+#freeEntryBox .bigLogo span{color:#FFD700}
+</style>
+
+<div id="freeEntryBox">
+  <div class="bigLogo">Noor<span>Tik</span></div>
+  <p style="color:#aaa;margin:10px 0 25px">ভিডিও দেখো • ফ্রিতে কথা বলো • কল করো</p>
+  <div style="width:100%;max-width:340px">
+    <button onclick="enterFree()" style="width:100%;padding:16px;border-radius:14px;background:#FFD700;color:#000;font-weight:900;font-size:17px;border:none">🚀 Free তে ঢুকো</button>
+    <p style="color:#888;font-size:13px;margin:14px 0">কোনো নাম্বার / OTP লাগতো না</p>
+    <button onclick="goToGmailLogin()" style="width:100%;padding:14px;border-radius:14px;background:#fff;color:#000;font-weight:800;border:none">📧 Gmail দিয়া Login</button>
+    <p style="color:#555;font-size:12px;margin-top:18px">পর্ব ২ তে Gmail Login পুরা আইবো</p>
+  </div>
+</div>
+
+<script>
+// ===== পর্ব ১ - আগের কোড নষ্ট না করিয়া =====
+
+// পুরান Splash রে আরো সুন্দর করলাম - 2.5 সেকেন্ড
+(function(){
+  let oldSplash = document.getElementById("splash");
+  if(oldSplash){
+    // পুরান splash এর ভিতরে For You লেখা যোগ করি
+    oldSplash.innerHTML = `<div style="font-size:60px;font-weight:900">Noor<span style="color:#FFD700">Tik</span></div><p style="color:#aaa">ভিডিও দেখো • ফ্রিতে কথা বলো</p><div style="width:140px;height:6px;background:#222;border-radius:10px;overflow:hidden;margin-top:15px"><div id="newSplashBar" style="height:100%;width:0%;background:#FFD700"></div></div><p style="color:#666;font-size:12px;margin-top:10px">Loading For You...</p>`;
+    let w=0;
+    let iv=setInterval(()=>{
+      w+=5; let b=document.getElementById("newSplashBar"); if(b) b.style.width=w+"%";
+      if(w>=100){ clearInterval(iv); setTimeout(()=>{ oldSplash.style.display="none"; showFreeEntry(); },300); }
+    },90);
+  }
+})();
+
+function showFreeEntry(){
+  // যদি আগে Gmail দিয়া Login করা থাকে, তাইলে সরাসরি Home
+  if(localStorage.getItem("noortik_gmail")){
+    enterFree();
+    return;
+  }
+  // যদি আগে OTP দিয়া Login করা থাকে, তাইলে আগের মতনই Home
+  if(localStorage.getItem("noortik_uid")){
+    return; // পুরান finishLogin নিজে Home নিবো
+  }
+  document.getElementById("freeEntryBox").style.display="flex";
+  // Login পেজটা লুকাইয়া রাখি
+  let p1=document.getElementById("p1"); if(p1) p1.classList.remove("active");
+}
+
+function enterFree(){
+  document.getElementById("freeEntryBox").style.display="none";
+  // Guest হিসাবে ঢুকা - কিন্তু আগের myUid নষ্ট করতাম না
+  if(!myUid){
+    // Guest ID বানাই - কল যাতে কাম করে
+    let g = localStorage.getItem("noortik_guest_id");
+    if(!g){ g="guest_"+Math.floor(100000+Math.random()*900000); localStorage.setItem("noortik_guest_id", g); }
+    myUid=g;
+    myName=localStorage.getItem("noortik_guest_name")||"Guest User";
+    myPhone="Guest";
+    myId=localStorage.getItem("noortik_guest_callid")||Math.floor(100000+Math.random()*900000).toString();
+    localStorage.setItem("noortik_guest_callid", myId);
+    myPic="https://ui-avatars.com/api/?name=Guest&background=FFD700&color=000&size=200";
+    // Firebase এ Guest রে সেভ করি - যাতে Call যায়
+    if(typeof db!=="undefined"){
+      db.ref("users/"+myUid).set({name:myName, phone:"Guest", pic:myPic, callId:myId, online:true, lastSeen:Date.now(), time:Date.now()});
+      db.ref("users/"+myUid).onDisconnect().update({online:false});
+    }
+    // Bottom Nav দেখানো + Home (For You) দেখানো
+    document.getElementById("bottomNav").classList.remove("hidden");
+    showPage("p4"); // p4 = For You Home
+    if(typeof initPeer==="function") initPeer();
+    if(typeof listenIncomingCall==="function") listenIncomingCall();
+  } else {
+    document.getElementById("bottomNav").classList.remove("hidden");
+    showPage("p4");
+  }
+  // Home এর উপরে For You লেখা বসানো
+  setTimeout(()=>{
+    let feed=document.getElementById("feed");
+    if(feed && !document.getElementById("forYouLabel")){
+      let lab=document.createElement("div");
+      lab.id="forYouLabel";
+      lab.style="position:sticky;top:0;z-index:20;text-align:center;padding:10px;background:rgba(0,0,0,.7);font-weight:900";
+      lab.innerHTML="🔥 For You &nbsp; | &nbsp; <span style='color:#888'>Following</span>";
+      feed.parentElement.insertBefore(lab, feed);
+    }
+  },500);
+}
+
+function goToGmailLogin(){
+  alert("পর্ব ২ তে Gmail Login আইবো ভাই! এখন Free তে ঢুকো।");
+  // পর্ব ২ তে এইখানে Google Login বসবো
+}
+</script>
 </body>
 </html>
