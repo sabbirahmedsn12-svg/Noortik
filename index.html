@@ -988,89 +988,57 @@ onMessage(messaging, (payload) => {
   alert(payload.notification.title + ': ' + payload.notification.body);
 });
  </script>
- <style>
-/* Profile সুন্দর ডিজাইন */
-.profile-card{
-  background: linear-gradient(135deg, #FFD700, #FF8A00);
-  border-radius: 20px;
-  padding: 15px;
-  color: black;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-}
-#myProfilePic{
-  width: 90px; height: 90px;
-  border-radius: 50%;
-  border: 4px solid white;
-  object-fit: cover;
-  cursor: pointer;
-}
-.story-box{
-  border: 3px solid #FF8A00;
-  border-radius: 50%;
-  padding: 2px;
-}
-</style>
-
 <script>
-// ===== 1. STORY + 2. PROFILE PHOTO - ২টা একসাথে =====
+// ===== ১০০% কাম করবো - নতুন কোড =====
+
+// ১. উপরে ২টা বাটন বানানো
+let box = document.createElement('div');
+box.style = "position:fixed; top:10px; left:10px; right:10px; z-index:9999; display:flex; gap:8px;";
+box.innerHTML = `
+  <button id="btnStory" style="flex:1; background:#FFD700; color:black; padding:12px; border:none; border-radius:12px; font-weight:bold;">+ Story পোস্ট করো</button>
+  <button id="btnProfile" style="flex:1; background:white; color:black; padding:12px; border:none; border-radius:12px; font-weight:bold;">📸 প্রোফাইল ফটো</button>
+`;
+document.body.appendChild(box);
+
 let storyInput = document.createElement('input');
-storyInput.type = 'file';
-storyInput.accept = 'image/*,video/*';
-storyInput.style.display = 'none';
+storyInput.type='file'; storyInput.accept='image/*,video/*'; storyInput.style.display='none';
 document.body.appendChild(storyInput);
 
 let profileInput = document.createElement('input');
-profileInput.type = 'file';
-profileInput.accept = 'image/*';
-profileInput.style.display = 'none';
+profileInput.type='file'; profileInput.accept='image/*'; profileInput.style.display='none';
 document.body.appendChild(profileInput);
 
-// ক্লিক করলে কি হইবো
-document.addEventListener('click', (e)=>{
-  // তোমার Story / আমার Story তে ক্লিক = Story পোস্ট
-  if(e.target.textContent && e.target.textContent.includes('Story')){
-    storyInput.click();
-  }
-  // প্রোফাইল ফটোতে ক্লিক = ফটো বদলানো
-  if(e.target.id === 'myProfilePic' || e.target.alt === 'profile'){
-    profileInput.click();
-  }
-});
+document.getElementById('btnStory').onclick = ()=> storyInput.click();
+document.getElementById('btnProfile').onclick = ()=> profileInput.click();
 
-// Story পোস্ট হইলে
 storyInput.onchange = ()=>{
-  let file = storyInput.files[0];
-  if(!file) return;
-  let reader = new FileReader();
-  reader.onload = ()=>{
-    let stories = JSON.parse(localStorage.getItem('my_stories')||'[]');
-    stories.unshift(reader.result);
-    localStorage.setItem('my_stories', JSON.stringify(stories));
+  let f = storyInput.files[0]; if(!f) return;
+  let r = new FileReader();
+  r.onload = ()=>{
+    let s = JSON.parse(localStorage.getItem('my_stories')||'[]');
+    s.unshift(r.result);
+    localStorage.setItem('my_stories', JSON.stringify(s));
     alert('Story পোস্ট হই গেছে! ✅');
     location.reload();
   };
-  reader.readAsDataURL(file);
+  r.readAsDataURL(f);
 };
 
-// Profile ফটো বদলাইলে
 profileInput.onchange = ()=>{
-  let file = profileInput.files[0];
-  if(!file) return;
-  let reader = new FileReader();
-  reader.onload = ()=>{
-    localStorage.setItem('my_profile_pic', reader.result);
+  let f = profileInput.files[0]; if(!f) return;
+  let r = new FileReader();
+  r.onload = ()=>{
+    localStorage.setItem('my_profile_pic', r.result);
+    document.querySelectorAll('img').forEach(img=> img.src = r.result);
     alert('Profile ফটো লাগাই দেওয়া হইছে! ✅');
     location.reload();
   };
-  reader.readAsDataURL(file);
+  r.readAsDataURL(f);
 };
 
-// আগের সেভ করা ফটো দেখানো
-let savedPic = localStorage.getItem('my_profile_pic');
-if(savedPic){
-  document.querySelectorAll('img').forEach(img=>{
-    if(img.alt==='profile' || img.src.includes('logo')) img.src = savedPic;
-  });
+let saved = localStorage.getItem('my_profile_pic');
+if(saved){
+  document.querySelectorAll('img').forEach(img=> img.src = saved);
 }
 </script>
 </body>
