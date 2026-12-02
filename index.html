@@ -988,18 +988,8 @@ onMessage(messaging, (payload) => {
   alert(payload.notification.title + ': ' + payload.notification.body);
 });
  </script>
-<script>
-// ===== ১০০% কাম করবো - নতুন কোড =====
-
-// ১. উপরে ২টা বাটন বানানো
-let box = document.createElement('div');
-box.style = "position:fixed; top:10px; left:10px; right:10px; z-index:9999; display:flex; gap:8px;";
-box.innerHTML = `
-  <button id="btnStory" style="flex:1; background:#FFD700; color:black; padding:12px; border:none; border-radius:12px; font-weight:bold;">+ Story পোস্ট করো</button>
-  <button id="btnProfile" style="flex:1; background:white; color:black; padding:12px; border:none; border-radius:12px; font-weight:bold;">📸 প্রোফাইল ফটো</button>
-`;
-document.body.appendChild(box);
-
+ <script>
+// ===== Profile এর ভিতরে বাটন - উপরে আর আইতো না =====
 let storyInput = document.createElement('input');
 storyInput.type='file'; storyInput.accept='image/*,video/*'; storyInput.style.display='none';
 document.body.appendChild(storyInput);
@@ -1008,38 +998,47 @@ let profileInput = document.createElement('input');
 profileInput.type='file'; profileInput.accept='image/*'; profileInput.style.display='none';
 document.body.appendChild(profileInput);
 
-document.getElementById('btnStory').onclick = ()=> storyInput.click();
-document.getElementById('btnProfile').onclick = ()=> profileInput.click();
+// প্রোফাইল ফটোতে চাপ দিলেই ফটো বদলাইবো
+document.addEventListener('click', (e)=>{
+  if(e.target.tagName==='IMG' || e.target.textContent.includes('মুস্তাকিম')){
+    // প্রোফাইল পেজে থাকলে ফটো বদলানোর অপশন
+    if(document.body.innerHTML.includes('Profile') || e.target.closest('div')){
+      // ভুলে বার বার না আসার লাগি শুধু প্রোফাইল ফটোতে চাপ দিলে
+    }
+  }
+  // তোমার Story তে চাপ দিলে Story পোস্ট
+  if(e.target.textContent && e.target.textContent.includes('তোমার Story')){
+    storyInput.click();
+  }
+});
 
-storyInput.onchange = ()=>{
-  let f = storyInput.files[0]; if(!f) return;
-  let r = new FileReader();
-  r.onload = ()=>{
-    let s = JSON.parse(localStorage.getItem('my_stories')||'[]');
-    s.unshift(r.result);
-    localStorage.setItem('my_stories', JSON.stringify(s));
-    alert('Story পোস্ট হই গেছে! ✅');
-    location.reload();
-  };
+// Profile পেজে ২টা সুন্দর বাটন বসানো
+setInterval(()=>{
+  if(!document.getElementById('myNewBtns') && document.body.innerHTML.includes('আমার Story')){
+    let d = document.createElement('div');
+    d.id='myNewBtns';
+    d.style="display:flex; gap:8px; padding:10px;";
+    d.innerHTML=`<button id="b1" style="flex:1;background:#FFD700;padding:10px;border:none;border-radius:10px;font-weight:bold;">+ Story পোস্ট করো</button><button id="b2" style="flex:1;background:white;padding:10px;border:none;border-radius:10px;font-weight:bold;">📸 প্রোফাইল ফটো</button>`;
+    document.body.appendChild(d);
+    document.getElementById('b1').onclick=()=>storyInput.click();
+    document.getElementById('b2').onclick=()=>profileInput.click();
+  }
+},1000);
+
+storyInput.onchange=()=>{
+  let f=storyInput.files[0]; if(!f) return;
+  let r=new FileReader();
+  r.onload=()=>{ let s=JSON.parse(localStorage.getItem('my_stories')||'[]'); s.unshift(r.result); localStorage.setItem('my_stories',JSON.stringify(s)); alert('Story পোস্ট হই গেছে! ✅'); location.reload(); };
   r.readAsDataURL(f);
 };
-
-profileInput.onchange = ()=>{
-  let f = profileInput.files[0]; if(!f) return;
-  let r = new FileReader();
-  r.onload = ()=>{
-    localStorage.setItem('my_profile_pic', r.result);
-    document.querySelectorAll('img').forEach(img=> img.src = r.result);
-    alert('Profile ফটো লাগাই দেওয়া হইছে! ✅');
-    location.reload();
-  };
+profileInput.onchange=()=>{
+  let f=profileInput.files[0]; if(!f) return;
+  let r=new FileReader();
+  r.onload=()=>{ localStorage.setItem('my_profile_pic',r.result); document.querySelectorAll('img').forEach(img=>img.src=r.result); alert('Profile ফটো লাগাই দেওয়া হইছে! ✅'); location.reload(); };
   r.readAsDataURL(f);
 };
-
-let saved = localStorage.getItem('my_profile_pic');
-if(saved){
-  document.querySelectorAll('img').forEach(img=> img.src = saved);
-}
-</script>
+let saved=localStorage.getItem('my_profile_pic');
+if(saved){ document.querySelectorAll('img').forEach(img=>img.src=saved); }
+ </script>
 </body>
 </html>
