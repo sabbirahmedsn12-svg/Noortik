@@ -828,82 +828,7 @@ if(!c.dataset.obs){ c.dataset.obs="1"; obsPlay.observe(c); }
 .noor-switch.on{ background:#8b25ed; }
 .noor-switch:after{ content:""; position:absolute; width:22px; height:22px; background:#fff; border-radius:50%; top:3px; left:3px; transition:0.2s; }
 .noor-switch.on:after{ left:27px; }
-</style>
-
-<!-- Edit Profile Modal -->
-<div class="noor-modal" id="noorEditModal">
-<div class="noor-sheet">
-<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Edit Profile</b><span onclick="closeNoorEdit()" style="font-size:22px;cursor:pointer">✕</span></div>
-<center>
-<div style="position:relative;width:100px;height:100px;margin:14px auto">
-<img id="noorEditImg" src="https://via.placeholder.com/100" style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #e8d5ff">
-<label style="position:absolute;bottom:0;right:0;background:#8b25ed;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer">📷<input type="file" id="noorPhotoInput" accept="image/*" style="display:none"></label>
-</div>
-</center>
-<label>নাম</label><input class="noor-input" id="noorEditName" placeholder="তোমার নাম">
-<label>Username</label><input class="noor-input" id="noorEditUser" placeholder="@username">
-<label>Bio</label><input class="noor-input" id="noorEditBio" placeholder="Bio লিখো...">
-<div class="noor-privacyRow"><div><b>🔒 Account Privacy</b><div id="noorPrivacyText" style="font-size:13px;color:#888">Public Account - সবাই ভিডিও দেখবো</div></div><div class="noor-switch" id="noorPrivacySwitch" onclick="toggleNoorPrivacy()"></div></div>
-<button class="noor-saveBtn" onclick="saveNoorProfile()">Save Changes</button>
-</div>
-</div>
-
-<script>
-// ===== CATEGORY + EDIT PROFILE =====
-let noorPrivacyPrivate = localStorage.getItem('noor_private')==='1';
-
-// ১. Category Bar বসানো - For You + তিলাওয়াত / গজল / নাসিদ
-setTimeout(()=>{
-let feed = document.querySelector('.feed, .video-feed, main') || document.body;
-if(!document.querySelector('.noor-catBar')){
-let bar=document.createElement('div');
-bar.className='noor-catBar';
-bar.innerHTML=`
-<div class="noor-cat active" data-cat="all">✨ For You</div>
-<div class="noor-cat" data-cat="tilawat">📖 তিলাওয়াত</div>
-<div class="noor-cat" data-cat="gojol">🎤 গজল</div>
-<div class="noor-cat" data-cat="nasheed">🎵 নাসিদ</div>
-<div class="noor-cat" data-cat="islamic">🕌 ইসলামিক</div>
-<div class="noor-cat" data-cat="waz">🎙️ ওয়াজ</div>
-<div class="noor-cat" data-cat="other">🌸 অন্যান্য</div>`;
-feed.insertBefore(bar, feed.firstChild);
-bar.querySelectorAll('.noor-cat').forEach(btn=>{
-btn.onclick=()=>{
-bar.querySelectorAll('.noor-cat').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
-let cat=btn.dataset.cat;
-document.querySelectorAll('.video-card').forEach(card=>{
-let c=(card.dataset.category||'other').toLowerCase();
-if(cat==='all' || c===cat || (cat==='islamic' && ['tilawat','gojol','nasheed','waz'].includes(c))){
-card.style.display='';
-}else{ card.style.display='none'; }
-});
-};
-});
-}
-},800);
-
-// ভিডিওতে ডেমো Category লাগানো - পরে আপলোডের সময় আসল Category আসবো
-setInterval(()=>{
-document.querySelectorAll('.video-card').forEach((card,i)=>{
-if(!card.dataset.category){
-let cats=['tilawat','gojol','nasheed','islamic','waz'];
-card.dataset.category=cats[i%cats.length];
-}
-});
-},1500);
-
-// ২. Edit Profile খোলা
-function openNoorEdit(){
-document.getElementById('noorEditModal').classList.add('open');
-document.getElementById('noorEditName').value = localStorage.getItem('noor_name') || document.querySelector('.profile-name, .username')?.innerText || "";
-document.getElementById('noorEditUser').value = localStorage.getItem('noor_user') || "@noor_user";
-document.getElementById('noorEditBio').value = localStorage.getItem('noor_bio') || "";
-document.getElementById('noorEditImg').src = localStorage.getItem('noor_photo') || document.querySelector('.profile-pic img, .avatar img')?.src || "https://via.placeholder.com/100";
-updatePrivacyUI();
-}
-function closeNoorEdit(){ document.getElementById('noorEditModal').classList.remove('open'); }
-function toggleNoorPrivacy(){
+</style>function toggleNoorPrivacy(){
 noorPrivacyPrivate=!noorPrivacyPrivate;
 localStorage.setItem('noor_private', noorPrivacyPrivate?'1':'0');
 updatePrivacyUI();
@@ -2154,56 +2079,7 @@ let all = document.querySelectorAll('div,
 <input type="file" id="noorEPInput" accept="image/*" style="display:none">
 </div>
 <label style="font-weight:700">নাম</label>
-<input id="noorEPName" value="${savedName}" style="width:100%;padding:12px;border:1.5px solid #ddd;border-radius:12px;margin:6px 0 14px;box-sizing:border-box">
-<label style="font-weight:700">Bio</label>
-<textarea id="noorEPBio" style="width:100%;padding:12px;border:1.5px solid #ddd;border-radius:12px;margin:6px 0 14px;box-sizing:border-box;height:70px">${savedBio}</textarea>
-<button id="noorEPSave" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(140deg,#ff58b3,#8b25ed);color:#fff;font-weight:700;font-size:16px;cursor:pointer">Save ✅</button>
-</div>`;
-document.body.appendChild(box);
-box.addEventListener('click', e=>{ if(e.target===box) box.remove(); });
-document.getElementById('noorEPInput').addEventListener('change', function(e){
-let f = e.target.files[0]; if(!f) return;
-let r = new FileReader();
-r.onload = function(ev){
-document.getElementById('noorEPPhoto').innerHTML = `<img src="${ev.target.result}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #8b25ed">`;
-document.getElementById('noorEPPhoto').dataset.newPhoto = ev.target.result;
-};
-r.readAsDataURL(f);
-});
-document.getElementById('noorEPSave').addEventListener('click', ()=>{
-let n = document.getElementById('noorEPName').value.trim();
-let b = document.getElementById('noorEPBio').value.trim();
-let p = document.getElementById('noorEPPhoto').dataset.newPhoto;
-if(!n){ alert('নামটা দাও ভাই'); return; }
-localStorage.setItem('noor_name', n);
-localStorage.setItem('noor_bio', b);
-if(p) localStorage.setItem('noor_photo', p);
-alert('✅ Save হইছে!');
-box.remove();
-location.reload();
-});
-};
-  </script>
-  <script>
-// ★ ইমার্জেন্সি - পুরান বাটন বাদ, নতুন ভাসমান বাটন
-setTimeout(()=>{
-if(document.getElementById('emBack')) return;
-// BACK বাটন
-let b1 = document.createElement('div');
-b1.id='emBack'; b1.innerText='‹ BACK';
-b1.style.cssText='position:fixed;top:10px;left:10px;background:#111;color:#fff;padding:10px 14px;border-radius:20px;z-index:99999999;font-weight:700;cursor:pointer';
-b1.onclick = ()=>{ history.back(); setTimeout(()=>location.reload(), 400); };
-document.body.appendChild(b1);
-// EDIT বাটন
-let b2 = document.createElement('div');
-b2.id='emEdit'; b2.innerText='✏️ EDIT';
-b2.style.cssText='position:fixed;bottom:90px;right:12px;background:#8b25ed;color:#fff;padding:12px 16px;border-radius:30px;z-index:99999999;font-weight:700;cursor:pointer';
-b2.onclick = ()=>{
-let n = prompt('নতুন নাম লেখো ভাই:');
-if(n){ localStorage.setItem('noor_name', n); alert('✅ Save হইছে: '+n); location.reload(); }
-};
-document.body.appendChild(b2);
-}, 500);
+<input id
   </script>
 </body>
 </html>
