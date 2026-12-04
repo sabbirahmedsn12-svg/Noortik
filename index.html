@@ -1797,5 +1797,128 @@ setTimeout(makeVideoBig, 1500);
 #realSettingsBox{background:white;border-radius:20px 20px 0 0;position:absolute;bottom:0;width:100%;padding:20px}
 #realEditPage{position:fixed;top:0;left:0;width:100%;height:100%;background:white;display:none;z-index:1000;overflow:auto;padding:20px;box-
 </script>  
+ <!-- NOOR PROFILE - তোমার ডিজাইন অনুযায়ী, ১০০% রিয়েল -->
+<style>
+#noorProfilePage{display:none;position:fixed;inset:0;z-index:9990;background:#fff;overflow-y:auto;padding-bottom:90px}
+.np-head{display:flex;align-items:center;gap:12px;padding:14px 16px 6px}
+.np-ava{width:92px;height:92px;border-radius:22px;padding:3px;background:linear-gradient(135deg,#a855f7,#ec4899);flex-shrink:0}
+.np-ava img{width:100%;height:100%;border-radius:19px;object-fit:cover;border:3px solid #fff;background:#eee}
+.np-name{font-size:23px;font-weight:800;line-height:1.1}
+.np-user{color:#666;font-size:16px;margin-top:3px}
+.np-more{margin-left:auto;font-size:26px;background:#f3efff;width:42px;height:42px;border-radius:50%;border:none}
+.np-stats{display:flex;justify-content:space-around;text-align:center;padding:16px 10px 6px}
+.np-stats b{font-size:22px;display:block}
+.np-stats span{color:#555;font-size:15px}
+.np-stats div{flex:1}
+.np-stats div+div{border-left:1px solid #ddd}
+.np-bio{text-align:center;padding:8px 16px}
+.np-bioLine{display:flex;align-items:center;gap:8px;justify-content:center}
+.np-bioLine i{flex:1;height:1px;background:#111;display:block}
+.np-bioText{font-size:21px;font-weight:700;margin-top:4px}
+.np-addBio{margin:14px 16px;background:#e9e3ff;border-radius:30px;padding:12px;text-align:center;font-weight:700;display:flex;justify-content:center;gap:12px;align-items:center}
+.np-addBio button{background:none;border:none;font-weight:700;font-size:15px}
+.np-tabs{margin:14px 16px;background:#f3efff;border-radius:30px;display:flex;padding:5px;align-items:center;justify-content:space-around}
+.np-tabs button{background:none;border:none;font-size:22px;padding:8px 16px;border-radius:25px}
+.np-tabs button.on{background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff}
+.np-tabs span{color:#ccc}
+.np-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}
+.np-vid{position:relative;aspect-ratio:3/4;background:#ddd;overflow:hidden}
+.np-vid img,.np-vid video{width:100%;height:100%;object-fit:cover}
+.np-views{position:absolute;left:6px;bottom:6px;color:#fff;font-weight:700;font-size:13px;text-shadow:0 1px 4px #000}
+.np-editBtn{margin:10px 16px 0;width:calc(100% - 32px);background:#7C3AED;color:#fff;padding:12px;border:none;border-radius:22px;font-weight:800}
+.np-close{position:fixed;top:10px;left:10px;z-index:9991;background:#fff;border:none;width:38px;height:38px;border-radius:50%;font-size:20px;box-shadow:0 2px 10px #0002}
+#npEditSheet{display:none;position:fixed;inset:0;z-index:9999;background:#0008;align-items:flex-end;justify-content:center}
+#npEditSheet.open{display:flex}
+.np-sheet{width:100%;max-width:520px;background:#fff;border-radius:25px 25px 0 0;padding:20px;padding-bottom:30px}
+.np-sheet input,.np-sheet textarea{width:100%;padding:12px;border:1px solid #e5e0ff;border-radius:14px;margin:6px 0;outline:none;font-size:15px}
+.np-sheet button{width:100%;padding:13px;border:none;border-radius:20px;font-weight:800;margin-top:8px}
+</style>
+
+<div id="noorProfilePage">
+  <button class="np-close" onclick="closeNoorProfile()">←</button>
+  <div class="np-head">
+    <div class="np-ava"><img id="npPhoto" src="https://via.placeholder.com/200"></div>
+    <div><div class="np-name"><span id="npName">Noor</span> <span style="color:#2563eb">✔️</span></div><div class="np-user" id="npUsername">@noor</div></div>
+    <button class="np-more" onclick="alert('Settings পরে লাগামু ভাই')">⋮</button>
+  </div>
+  <div class="np-stats"><div><b id="npFollowing">0</b><span>Following</span></div><div><b id="npFollowers">0</b><span>Followers</span></div><div><b id="npLikes">0</b><span>Likes</span></div></div>
+  <div class="np-bio"><div class="np-bioLine"><i></i><span style="font-size:24px">👑</span><i></i></div><div class="np-bioText" id="npBio">আল্লাহই যথেষ্ট ❤️</div></div>
+  <div class="np-addBio"><button onclick="openNpEdit()">＋ Add bio</button><span>|</span><button onclick="openNpEdit()">▶️ I create content about...</button></div>
+  <button class="np-editBtn" onclick="openNpEdit()">✏️ Edit Profile</button>
+  <div class="np-tabs"><button class="on" onclick="npTab(this,'all')">▦</button><span>|</span><button onclick="npTab(this,'lock')">🔒</button><span>|</span><button onclick="npTab(this,'repost')">↻</button><span>|</span><button onclick="npTab(this,'save')">🔖</button><span>|</span><button onclick="npTab(this,'like')">♡</button></div>
+  <div class="np-grid" id="npGrid"></div>
+</div>
+
+<div id="npEditSheet"><div class="np-sheet">
+  <div style="display:flex;justify-content:space-between;font-weight:800"><span>Edit Profile</span><button style="width:32px;background:#f0eaff;border-radius:50%;padding:5px" onclick="closeNpEdit()">×</button></div>
+  <input id="npEName" placeholder="নাম">
+  <input id="npEUser" placeholder="Username - piccii.huzoor">
+  <textarea id="npEBio" placeholder="Bio - আল্লাহই যথেষ্ট ❤️"></textarea>
+  <input id="npEPhoto" placeholder="ছবির লিংক / Photo URL">
+  <button style="background:#7C3AED;color:#fff" onclick="saveNpProfile()">Save ✅</button>
+  <button style="background:#f0eaff" onclick="closeNpEdit()">Cancel</button>
+</div></div>
+
+<script>
+// PROFILE খোলা - খালি Profile বাটনেই কাজ করবো, Back এ হাত দিবে না
+function openNoorProfile(){ document.getElementById('noorProfilePage').style.display='block'; window.scrollTo(0,0); loadRealProfile(); }
+function closeNoorProfile(){ document.getElementById('noorProfilePage').style.display='none'; }
+function openNpEdit(){
+  document.getElementById('npEName').value = document.getElementById('npName').innerText;
+  document.getElementById('npEUser').value = document.getElementById('npUsername').innerText.replace('@','');
+  document.getElementById('npEBio').value = document.getElementById('npBio').innerText;
+  document.getElementById('npEditSheet').classList.add('open');
+}
+function closeNpEdit(){ document.getElementById('npEditSheet').classList.remove('open'); }
+
+// রিয়েল ডাটা - Firebase থেকে
+async function loadRealProfile(){
+  try{
+    let user = firebase.auth().currentUser;
+    if(!user) return;
+    let snap = await db.ref('users/'+user.uid).once('value');
+    let u = snap.val() || {};
+    if(u.name) document.getElementById('npName').innerText = u.name;
+    if(u.username) document.getElementById('npUsername').innerText = '@'+u.username;
+    if(u.bio) document.getElementById('npBio').innerText = u.bio;
+    if(u.photo) document.getElementById('npPhoto').src = u.photo;
+    if(u.following!=null) document.getElementById('npFollowing').innerText = u.following;
+    if(u.followers!=null) document.getElementById('npFollowers').innerText = u.followers;
+
+    // আমার ভিডিওগুলা
+    let vsnap = await db.ref('videos').once('value');
+    let vdata = vsnap.val() || {};
+    let myVideos = Object.values(vdata).filter(v=> v.uid===user.uid || v.email===user.email);
+    let grid = document.getElementById('npGrid');
+    let totalLikes = 0; myVideos.forEach(v=> totalLikes += (v.likes||0));
+    document.getElementById('npLikes').innerText = totalLikes;
+    if(myVideos.length===0){ grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px;color:#777">এখনো কোনো ভিডিও নাই</div>'; return; }
+    grid.innerHTML = myVideos.map(v=>`<div class="np-vid"><video src="${v.videoUrl||v.video||''}" muted playsinline preload="metadata"></video><div class="np-views">▶ ${v.views||0}</div></div>`).join('');
+  }catch(e){ console.log(e); }
+}
+
+// রিয়েল Save
+async function saveNpProfile(){
+  let user = firebase.auth().currentUser;
+  if(!user){ alert('আগে Login করো ভাই'); return; }
+  let name=document.getElementById('npEName').value.trim();
+  let username=document.getElementById('npEUser').value.trim();
+  let bio=document.getElementById('npEBio').value.trim();
+  let photo=document.getElementById('npEPhoto').value.trim();
+  await db.ref('users/'+user.uid).update({ name:name, username:username, bio:bio, photo:photo||null });
+  alert('Profile Save হইছে ✅');
+  closeNpEdit(); loadRealProfile();
+}
+function npTab(btn,type){ document.querySelectorAll('.np-tabs button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); }
+
+// নিচের Profile বাটনে খালি এইটাই লাগানো
+setTimeout(()=>{
+  document.querySelectorAll('.nav-item').forEach(btn=>{
+    if(btn.innerText.includes('প্রোফাইল') || btn.innerText.includes('Profile')){
+      btn.onclick = function(e){ e.stopPropagation(); openNoorProfile(); };
+    }
+  });
+},800);
+</script>             
 </body>
 </html>
