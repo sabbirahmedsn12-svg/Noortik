@@ -1701,5 +1701,49 @@ function saveNewProfile(){
   alert('Profile Saved! ✅');
 }
 </script>
+  <script>
+// Home পেজে প্রোফাইল ডিজাইন লুকাও, শুধু Profile পেজে দেখাও
+function fixHomeProfile(){
+  let profileBox = document.querySelector('.profile-top')?.parentElement;
+  if(!profileBox) return;
+
+  // Home পেজ চিনার উপায় - URL এ profile নাই / Home লেখা আছে
+  let isProfilePage = window.location.href.includes('profile') || document.body.innerText.includes('My Profile');
+
+  // যদি Home পেজ হয় - লুকাই দাও
+  // যদি Profile পেজ হয় - দেখাও
+  let bottomNav = document.body.innerText;
+  let clickedProfile = localStorage.getItem('openedProfile') === 'yes';
+
+  if(!clickedProfile){
+    profileBox.style.display = 'none';
+  } else {
+    profileBox.style.display = 'block';
+  }
+}
+
+// নিচের Profile বাটনে চাপ দিলে শুধু তখন দেখাও
+document.querySelectorAll('button, div, a').forEach(el=>{
+  if(el.innerText && el.innerText.trim() === 'Profile'){
+    el.addEventListener('click', ()=>{
+      localStorage.setItem('openedProfile','yes');
+      let box = document.querySelector('.profile-top')?.parentElement;
+      if(box) box.style.display = 'block';
+      // Home এর ভিডিও লুকাও
+      window.scrollTo(0,0);
+    });
+  }
+  if(el.innerText && el.innerText.trim() === 'Home'){
+    el.addEventListener('click', ()=>{
+      localStorage.setItem('openedProfile','no');
+      let box = document.querySelector('.profile-top')?.parentElement;
+      if(box) box.style.display = 'none';
+    });
+  }
+});
+
+fixHomeProfile();
+setTimeout(fixHomeProfile, 800);
+  </script>
 </body>
 </html>
