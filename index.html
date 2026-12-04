@@ -1582,5 +1582,33 @@ deleteOldEditProfile();
 setTimeout(deleteOldEditProfile, 500);
 setTimeout(deleteOldEditProfile, 1200);
   </script>
+  <script>
+// পেন্সিল + Edit Profile দুই বাটনই সরাও
+function removeTwoButtons(){
+  // 1. পেন্সিল বাটন সরাও
+  document.querySelectorAll('#editPencil, #pencilBtn, [id*="pencil"]').forEach(e=>e.remove());
+
+  // ছবির উপরে থাকা ✏️ - যেকোনো জায়গায় থাকলে সরাও
+  document.querySelectorAll('div, button, span').forEach(e=>{
+    if(e.innerText === '✏️' || e.innerText === '✎'){
+      e.remove();
+    }
+  });
+
+  // 2. Edit Profile বাটন সরাও
+  document.querySelectorAll('button, div, a').forEach(e=>{
+    if(e.innerText && e.innerText.trim() === 'Edit Profile'){
+      e.remove();
+    }
+  });
+
+  // 3. ছবিতে দেখা Edit Profile লেখা বক্সটা সরাও
+  let editBox = document.getElementById('editBox2');
+  if(editBox) editBox.remove();
+}
+removeTwoButtons();
+setTimeout(removeTwoButtons, 500);
+setTimeout(removeTwoButtons, 1000);
+  </script>
 </body>
 </html>
