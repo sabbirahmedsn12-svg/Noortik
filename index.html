@@ -1877,5 +1877,120 @@ document.getElementById('realSaveBtn').onclick = ()=>{
     display:block !important;
   }
   </style>
+  <!-- ===== REAL PROFILE SYSTEM - BODY এর উপরে বসাও ===== -->
+<div id="realProfileModal" style="display:none; position:fixed; inset:0; background:#000; z-index:9999; overflow-y:auto;">
+  <div style="max-width:480px; margin:0 auto; background:#000; min-height:100vh; color:#fff; font-family:Arial;">
+    <div style="display:flex; align-items:center; gap:12px; padding:14px;">
+      <button onclick="closeRealProfile()" style="background:none; border:none; color:#fff; font-size:22px;">←</button>
+      <b id="rpNameTop">Noor User</b>
+    </div>
+    <div style="text-align:center; padding:10px;">
+      <img id="rpPic" src="https://i.pravatar.cc/150?img=12" style="width:110px; height:110px; border-radius:50%; object-fit:cover; border:2px solid #fff;">
+      <h2 id="rpName" style="margin:10px 0 2px;">Noor User</h2>
+      <p id="rpUser" style="color:#aaa; margin:0;">@noor_user</p>
+      <p id="rpBio" style="color:#ddd; padding:0 20px;">Assalamu Alaikum ❤️</p>
+      <div style="display:flex; justify-content:center; gap:25px; margin:12px 0;">
+        <span><b id="rpPost">0</b><br><small>Posts</small></span>
+        <span><b>120</b><br><small>Followers</small></span>
+        <span><b>98</b><br><small>Following</small></span>
+      </div>
+      <button onclick="openRealEdit()" style="background:#fff; color:#000; border:none; padding:10px 30px; border-radius:20px; font-weight:bold; width:85%;">Edit Profile</button>
+    </div>
+    <div id="rpPosts" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:2px; padding:5px;"></div>
+  </div>
+</div>
+
+<div id="realEditModal" style="display:none; position:fixed; inset:0; background:#000; z-index:10000; overflow-y:auto;">
+  <div style="max-width:480px; margin:0 auto; background:#000; min-height:100vh; color:#fff; padding:15px; font-family:Arial;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <button onclick="closeRealEdit()" style="background:none; border:none; color:#fff; font-size:18px;">Cancel</button>
+      <b>Edit Profile</b>
+      <button onclick="saveRealProfile()" style="background:#0095f6; color:#fff; border:none; padding:7px 16px; border-radius:8px; font-weight:bold;">Save</button>
+    </div>
+    <div style="text-align:center; margin:20px 0;">
+      <img id="editPicPreview" src="https://i.pravatar.cc/150?img=12" style="width:100px; height:100px; border-radius:50%; object-fit:cover;">
+      <br><label style="color:#0095f6; cursor:pointer;">Change Photo<input type="file" id="editPicInput" accept="image/*" hidden onchange="changePicPreview(this)"></label>
+    </div>
+    <label style="color:#aaa; font-size:13px;">Name</label>
+    <input id="editName" style="width:100%; background:#1a1a1a; color:#fff; border:1px solid #333; padding:12px; border-radius:10px; margin:5px 0 15px;">
+    <label style="color:#aaa; font-size:13px;">Username</label>
+    <input id="editUser" style="width:100%; background:#1a1a1a; color:#fff; border:1px solid #333; padding:12px; border-radius:10px; margin:5px 0 15px;">
+    <label style="color:#aaa; font-size:13px;">Bio</label>
+    <textarea id="editBio" rows="3" style="width:100%; background:#1a1a1a; color:#fff; border:1px solid #333; padding:12px; border-radius:10px;"></textarea>
+  </div>
+</div>
+
+<script>
+// ===== REAL PROFILE - সব জায়গায় কাজ করবে =====
+let userData = JSON.parse(localStorage.getItem('noor_user') || '{"name":"Noor User","username":"noor_user","bio":"Assalamu Alaikum ❤️","pic":"https://i.pravatar.cc/150?img=12"}');
+
+function updateAllProfileIcons(){
+  // সব প্রোফাইল ছবি একসাথে আপডেট
+  document.querySelectorAll('img').forEach(img=>{
+    if(img.alt && (img.alt.toLowerCase().includes('profile') || img.alt.toLowerCase().includes('avatar') || img.alt.toLowerCase().includes('user'))) img.src = userData.pic;
+    if(img.src && img.src.includes('pravatar')) img.src = userData.pic;
+  });
+  // উপরে নাম গুলাও আপডেট
+  document.querySelectorAll('.profile-name, #userName').forEach(e=> e.textContent = userData.name);
+  document.getElementById('rpPic').src = userData.pic;
+  document.getElementById('rpName').textContent = userData.name;
+  document.getElementById('rpNameTop').textContent = userData.name;
+  document.getElementById('rpUser').textContent = '@'+userData.username;
+  document.getElementById('rpBio').textContent = userData.bio;
+  document.getElementById('editPicPreview').src = userData.pic;
+}
+function openRealProfile(){
+  updateAllProfileIcons();
+  document.getElementById('realProfileModal').style.display='block';
+  // তোমার পোস্ট গুলা দেখানো
+  let posts = JSON.parse(localStorage.getItem('noor_posts') || '[]');
+  let box = document.getElementById('rpPosts');
+  document.getElementById('rpPost').textContent = posts.length;
+  box.innerHTML = posts.map(p=>`<img src="${p.img||p.video||userData.pic}" style="width:100%; aspect-ratio:1; object-fit:cover;">`).join('') || '<p style="grid-column:1/4; text-align:center; color:#888;">No posts yet</p>';
+}
+function closeRealProfile(){ document.getElementById('realProfileModal').style.display='none'; }
+function openRealEdit(){
+  document.getElementById('editName').value = userData.name;
+  document.getElementById('editUser').value = userData.username;
+  document.getElementById('editBio').value = userData.bio;
+  document.getElementById('realEditModal').style.display='block';
+}
+function closeRealEdit(){ document.getElementById('realEditModal').style.display='none'; }
+function changePicPreview(input){
+  if(input.files[0]){ let r=new FileReader(); r.onload=e=>{ document.getElementById('editPicPreview').src=e.target.result; }; r.readAsDataURL(input.files[0]); }
+}
+function saveRealProfile(){
+  userData.name = document.getElementById('editName').value || userData.name;
+  userData.username = document.getElementById('editUser').value || userData.username;
+  userData.bio = document.getElementById('editBio').value;
+  userData.pic = document.getElementById('editPicPreview').src;
+  localStorage.setItem('noor_user', JSON.stringify(userData));
+  updateAllProfileIcons();
+  closeRealEdit();
+  alert('Profile Saved ভাই ✅');
+  openRealProfile();
+}
+// ===== সব প্রোফাইল আইকনে ক্লিক লাগানো =====
+document.addEventListener('click', function(e){
+  let t = e.target.closest('img, button, div, span, a');
+  if(!t) return;
+  let txt = (t.innerText||'').trim().toLowerCase();
+  let alt = (t.alt||'').toLowerCase();
+  // প্রোফাইল ছবিতে ক্লিক
+  if(t.tagName==='IMG' && (alt.includes('profile') || alt.includes('avatar') || alt.includes('user') || t.classList.contains('profile') || t.classList.contains('avatar'))){
+    e.preventDefault(); openRealProfile(); return;
+  }
+  // Edit Profile বাটনে ক্লিক
+  if(txt==='edit profile' || txt.includes('edit profile')){
+    e.preventDefault(); openRealEdit(); return;
+  }
+  // উপরে Noor User নামে ক্লিক
+  if(txt==='noor user' || txt===userData.name.toLowerCase()){
+    e.preventDefault(); openRealProfile(); return;
+  }
+});
+updateAllProfileIcons();
+</script>
+<!-- ===== END ===== -->
 </body>
 </html>
