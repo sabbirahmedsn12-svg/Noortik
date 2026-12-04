@@ -1745,5 +1745,52 @@ document.querySelectorAll('button, div, a').forEach(el=>{
 fixHomeProfile();
 setTimeout(fixHomeProfile, 800);
   </script>
+  <style>
+/* Home এর ভিডিও বড় করো */
+video{
+  width:100% !important;
+  height:auto !important;
+  min-height:480px !important;
+  object-fit:cover !important;
+  border-radius:12px !important;
+}
+
+/* ভিডিওর বক্স বড় করো */
+div:has(> video){
+  width:100% !important;
+  max-width:100% !important;
+  height:auto !important;
+  min-height:500px !important;
+  margin-bottom:15px !important;
+}
+
+/* ভিডিওর উপরের ছবি / কার্ড বড় করো */
+img{
+  max-width:100% !important;
+}
+</style>
+
+<script>
+// Home এর সব ভিডিও বড় করো
+function makeVideoBig(){
+  document.querySelectorAll('video').forEach(v=>{
+    v.style.width='100%';
+    v.style.height='auto';
+    v.style.minHeight='480px';
+    v.style.objectFit='cover';
+    // বাপের বক্সটাও বড় করো
+    if(v.parentElement){
+      v.parentElement.style.width='100%';
+      v.parentElement.style.height='auto';
+      v.parentElement.style.minHeight='500px';
+    }
+  });
+  // ছোট গ্রিড যেটা ভিডিও ছোট করছে সেটা ডিলিট
+  document.querySelectorAll('#myVideoGrid').forEach(e=>e.remove());
+}
+makeVideoBig();
+setTimeout(makeVideoBig, 800);
+setTimeout(makeVideoBig, 1500);
+</script>
 </body>
 </html>
