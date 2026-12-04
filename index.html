@@ -1877,59 +1877,20 @@ document.getElementById('realSaveBtn').onclick = ()=>{
     display:block !important;
   }
   </script>
-    <!-- Edit Profile FIX - একদম নিচে বসাও -->
-<div id="editFixModal" style="display:none; position:fixed; inset:0; background:#000; z-index:99999; overflow-y:auto;">
-  <div style="max-width:480px; margin:0 auto; background:#fff; min-height:100vh; padding:16px; font-family:Arial;">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <button onclick="document.getElementById('editFixModal').style.display='none'" style="border:none; background:none; font-size:16px;">Cancel</button>
-      <b style="font-size:18px;">Edit Profile</b>
-      <button onclick="saveEditFix()" style="background:#0095f6; color:#fff; border:none; padding:8px 18px; border-radius:8px; font-weight:bold;">Save</button>
-    </div>
-    <div style="text-align:center; margin:22px 0;">
-      <img id="editFixPic" src="https://i.pravatar.cc/150?img=12" style="width:105px; height:105px; border-radius:50%; object-fit:cover;">
-      <br><label style="color:#0095f6; cursor:pointer; font-weight:bold;">Change Photo<input type="file" id="editFixFile" accept="image/*" hidden></label>
-    </div>
-    <p style="color:#888; font-size:13px; margin:0;">Name</p>
-    <input id="editFixName" value="Noor User" style="width:100%; padding:13px; border:1px solid #ddd; border-radius:10px; margin:5px 0 15px; font-size:16px; box-sizing:border-box;">
-    <p style="color:#888; font-size:13px; margin:0;">Bio</p>
-    <textarea id="editFixBio" rows="3" style="width:100%; padding:13px; border:1px solid #ddd; border-radius:10px; font-size:16px; box-sizing:border-box;">Assalamu Alaikum ❤️</textarea>
-    <p id="editFixMsg" style="text-align:center; color:green; font-weight:bold;"></p>
-  </div>
-</div>
-
-<script>
-// Edit Profile - জোর করি লাগানো
-function openEditFix(){
-  let saved = JSON.parse(localStorage.getItem('noor_user') || '{}');
-  if(saved.name) document.getElementById('editFixName').value = saved.name;
-  if(saved.bio) document.getElementById('editFixBio').value = saved.bio;
-  if(saved.pic) document.getElementById('editFixPic').src = saved.pic;
-  document.getElementById('editFixModal').style.display='block';
-}
-function saveEditFix(){
-  let data = {name: document.getElementById('editFixName').value, bio: document.getElementById('editFixBio').value, pic: document.getElementById('editFixPic').src};
-  localStorage.setItem('noor_user', JSON.stringify(data));
-  document.getElementById('editFixMsg').innerText = 'Saved ✅';
-  setTimeout(()=>{ document.getElementById('editFixModal').style.display='none'; location.reload(); }, 600);
-}
-document.getElementById('editFixFile').addEventListener('change', function(){
-  if(this.files[0]){ let r=new FileReader(); r.onload=e=>{ document.getElementById('editFixPic').src=e.target.result; }; r.readAsDataURL(this.files[0]); }
+  <script>
+// Back বাটন ঠিক - আগের বড় ক্লিক ফালাই দেওয়া
+document.querySelectorAll('*').forEach(el=>{
+  el.onclick = null;
 });
-// পেইজের সব জায়গায় Edit Profile খোঁজা
+// এখন খালি Edit Profile লেখাটাতেই ক্লিক
 setTimeout(()=>{
   document.querySelectorAll('*').forEach(el=>{
     if(el.children.length===0 && el.textContent.trim()==='Edit Profile'){
-      let row = el.closest('div');
-      // পুরা রো তে ক্লিক লাগাই দিলাম
-      let clickable = row;
-      for(let i=0;i<4;i++){ if(clickable.parentElement) clickable = clickable.parentElement; }
-      clickable.style.cursor='pointer';
-      clickable.onclick = function(e){ e.preventDefault(); e.stopPropagation(); openEditFix(); };
       el.style.cursor='pointer';
-      el.onclick = function(e){ e.preventDefault(); e.stopPropagation(); openEditFix(); };
+      el.onclick = function(e){ e.stopPropagation(); openEditFix(); };
     }
   });
-}, 500);
-</script>
+}, 300);
+</script>  
 </body>
 </html>
