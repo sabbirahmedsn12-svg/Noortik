@@ -1485,5 +1485,41 @@ document.getElementById('editPencil').onclick = function(){
   alert('Edit Profile খুলবো - ফটো বদলাও');
 };
 </script>
+  <script>
+// আগের সব পপ-আপ জোর করে বন্ধ করো
+document.querySelectorAll('#editBox2, #editBox').forEach(e=>e.remove());
+
+// প্রোফাইল কার্ড শুধু প্রোফাইল ট্যাবে দেখাইবো, হোমে না
+let card = document.getElementById('myProfileCard');
+if(card){
+  card.style.display = 'none'; // প্রথমে লুকাইয়া রাখো
+}
+
+// প্রোফাইল বাটনে চাপ দিলে কার্ড দেখাইবো
+document.addEventListener('click', function(e){
+  let t = e.target.closest('div');
+  if(!t) return;
+  if(t.innerText && t.innerText.includes('প্রোফাইল')){
+    if(card) card.style.display = 'flex';
+    // হোমের ভিডিও লুকাও
+    document.querySelectorAll('video').forEach(v=> v.parentElement.style.display='none');
+  }
+  if(t.innerText && t.innerText.includes('হোম')){
+    if(card) card.style.display = 'none';
+    document.querySelectorAll('video').forEach(v=> v.parentElement.style.display='block');
+  }
+});
+
+// কার্ডের ভিতরে X বাটন দিয়া বন্ধ করার ব্যবস্থা
+if(card && !document.getElementById('closeCard')){
+  let x = document.createElement('div');
+  x.id = 'closeCard';
+  x.innerText = '✕';
+  x.style.cssText = 'position:absolute;top:5px;right:10px;cursor:pointer;font-size:16px;color:#999;';
+  x.onclick = ()=> card.style.display='none';
+  card.style.position = 'relative';
+  card.appendChild(x);
+}
+  </script>
 </body>
 </html>
