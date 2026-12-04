@@ -828,52 +828,7 @@ if(!c.dataset.obs){ c.dataset.obs="1"; obsPlay.observe(c); }
 .noor-switch.on{ background:#8b25ed; }
 .noor-switch:after{ content:""; position:absolute; width:22px; height:22px; background:#fff; border-radius:50%; top:3px; left:3px; transition:0.2s; }
 .noor-switch.on:after{ left:27px; }
-</style>function toggleNoorPrivacy(){
-noorPrivacyPrivate=!noorPrivacyPrivate;
-localStorage.setItem('noor_private', noorPrivacyPrivate?'1':'0');
-updatePrivacyUI();
-}
-function updatePrivacyUI(){
-let sw=document.getElementById('noorPrivacySwitch');
-let txt=document.getElementById('noorPrivacyText');
-if(noorPrivacyPrivate){ sw.classList.add('on'); txt.innerText="Private Account - শুধু ফলোয়াররা দেখবো"; }
-else{ sw.classList.remove('on'); txt.innerText="Public Account - সবাই ভিডিও দেখবো"; }
-}
-// Edit বাটনে ক্লিক করলেই খুলবো
-setInterval(()=>{
-document.querySelectorAll('button, .edit-btn, .edit-profile').forEach(b=>{
-if(b.innerText && b.innerText.includes('Edit Profile') && !b.dataset.noorEdit){
-b.dataset.noorEdit="1";
-b.onclick=(e)=>{ e.stopPropagation(); openNoorEdit(); };
-}
-});
-},1000);
-
-// ফটো চেঞ্জ
-document.getElementById('noorPhotoInput').addEventListener('change', function(){
-let f=this.files[0]; if(!f) return;
-let r=new FileReader();
-r.onload=(e)=>{ document.getElementById('noorEditImg').src=e.target.result; };
-r.readAsDataURL(f);
-});
-
-// Save
-function saveNoorProfile(){
-let name=document.getElementById('noorEditName').value.trim();
-let user=document.getElementById('noorEditUser').value.trim();
-let bio=document.getElementById('noorEditBio').value.trim();
-let photo=document.getElementById('noorEditImg').src;
-localStorage.setItem('noor_name',name);
-localStorage.setItem('noor_user',user);
-localStorage.setItem('noor_bio',bio);
-localStorage.setItem('noor_photo',photo);
-// প্রোফাইল পেজে সাথে সাথে দেখাইবো
-let nameEl=document.querySelector('.profile-name, .username, h2');
-if(nameEl && name) nameEl.innerText=name;
-document.querySelectorAll('.profile-pic img, .avatar img').forEach(im=>im.src=photo);
-closeNoorEdit();
-alert('✅ Profile Update হইছে!');
-}
+</style>
 </script>
   <style>
 .noor-setSheet{ position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9999; display:none; align-items:flex-end; justify-content:center; }
@@ -2055,31 +2010,7 @@ d.style.display = 'none';
 document.querySelectorAll('div').forEach(d=>{
 if(d.id && (d.id.toLowerCase().includes('home') || d.id.toLowerCase().includes('main') || d.id.toLowerCase().includes('profile'))){
 d.style.display = '';
-}
-});
-}, 300);
-});
-console.log('BACK FIXED ✅');
-}
-}
-}
-}
-setInterval(fixBackBtn, 800);
-fixBackBtn();
 
-// ===== 2. EDIT PROFILE ঠিক করো - Sheet শব্দ নাই =====
-let lastOpen = 0;
-function fixEditBtn(){
-let all = document.querySelectorAll('div, 
-<div style="width:100%;max-width:480px;background:#fff;border-radius:22px 22px 0 0;padding:20px 18px 28px;max-height:88vh;overflow-y:auto">
-<div style="display:flex;justify-content:space-between"><b style="font-size:19px">✏️ Edit Profile</b><span onclick="document.getElementById('noorEP2026').remove()" style="font-size:30px;cursor:pointer;padding:5px 12px">✕</span></div>
-<div style="text-align:center;margin:16px 0">
-<div id="noorEPPhoto">${savedPhoto ? `<img src="${savedPhoto}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #8b25ed">` : `<div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(140deg,#ff58b3,#8b25ed);color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center">N</div>`}</div>
-<label for="noorEPInput" style="display:inline-block;margin-top:10px;padding:8px 18px;background:#f0e6ff;color:#8b25ed;border-radius:20px;font-weight:700;cursor:pointer">📷 Change Photo</label>
-<input type="file" id="noorEPInput" accept="image/*" style="display:none">
-</div>
-<label style="font-weight:700">নাম</label>
-<input id
   </script>
 </body>
 </html>
