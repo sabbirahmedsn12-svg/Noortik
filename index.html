@@ -1550,5 +1550,37 @@ window.prompt = function(){ return null; };
 
 console.log('ভাই, আগের সব Alert বন্ধ!');
   </script>
+  <script>
+// ===== আগের Edit Profile একদম মুছে ফেলো =====
+
+function deleteOldEditProfile(){
+  // 1. আগের Edit বাটন / পেন্সিল ডিলিট
+  document.querySelectorAll('#editPencil, #editProfileBtn, #editBtn, [id*="edit"]').forEach(e=>{
+    // নতুন পেন্সিলটা রাখমু না, সব মুছমু - পরে নতুনটা বানাইমু
+    e.remove();
+  });
+
+  // 2. আগের Edit পপ-আপ / বক্স ডিলিট
+  document.querySelectorAll('#editBox, #editBox2, #editProfileBox, #editModal, [id*="editBox"]').forEach(e=>e.remove());
+
+  // 3. Edit লেখা থাকা যেকোনো বড় বক্স ডিলিট
+  document.querySelectorAll('div').forEach(d=>{
+    if(d.style.position==='fixed' && d.innerText && d.innerText.includes('Edit Profile')){
+      d.remove();
+    }
+  });
+
+  // 4. আগের Edit ফাংশন বন্ধ
+  window.onProfileSaved = function(){};
+  window.openEditProfile = function(){ return; };
+
+  document.body.style.overflow = 'auto';
+  console.log('আগের Edit Profile মুছা হইছে ভাই!');
+}
+
+deleteOldEditProfile();
+setTimeout(deleteOldEditProfile, 500);
+setTimeout(deleteOldEditProfile, 1200);
+  </script>
 </body>
 </html>
