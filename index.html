@@ -1610,5 +1610,96 @@ removeTwoButtons();
 setTimeout(removeTwoButtons, 500);
 setTimeout(removeTwoButtons, 1000);
   </script>
+  <!-- ===== নতুন প্রোফাইল ডিজাইন ===== -->
+<style>
+.profile-top{display:flex;gap:12px;padding:15px;align-items:flex-start}
+.profile-square{width:90px;height:90px;border-radius:12px;object-fit:cover;border:2px solid #eee}
+.profile-name{font-size:20px;font-weight:800;margin-top:5px}
+.profile-email{font-size:12px;color:#888}
+.pencil-btn{position:absolute;top:8px;right:8px;background:#6a00ff;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
+.video-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:3px}
+.video-card{position:relative;aspect-ratio:9/16;background:#000;border-radius:6px;overflow:hidden}
+.video-card img{width:100%;height:100%;object-fit:cover}
+.view-badge{position:absolute;bottom:5px;left:5px;color:white;font-size:11px;background:rgba(0,0,0,0.6);padding:2px 6px;border-radius:10px}
+.viewers-box{padding:12px}
+.viewer-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0f0}
+.viewer-row img{width:35px;height:35px;border-radius:50%;object-fit:cover}
+</style>
+
+<div style="position:relative;background:white;border-radius:15px;overflow:hidden">
+  <!-- উপরে পেন্সিল -->
+  <div class="pencil-btn" onclick="openNewEdit()">✏️</div>
+
+  <div class="profile-top">
+    <img id="myProfilePic" class="profile-square" src="https://i.pravatar.cc/200?img=12">
+    <div>
+      <div class="profile-name" id="displayName">সাব্বির আহমদ</div>
+      <div class="profile-email" id="displayEmail">sabbirahmedss22gh@gmail.com</div>
+      <div style="font-size:13px;margin-top:6px"><b>3</b> Following &nbsp; <b>120</b> Followers &nbsp; <b>1.2K</b> Likes</div>
+      <button onclick="openNewEdit()" style="margin-top:8px;background:#f1f1f1;border:none;padding:6px 15px;border-radius:8px;font-weight:bold">Edit Profile</button>
+    </div>
+  </div>
+
+  <!-- TikTok মতো ভিডিও -->
+  <div style="text-align:center;font-weight:bold;padding:8px;border-bottom:1px solid #eee">🎬 ভিডিও &nbsp; | &nbsp; 👁️ কে দেখছে</div>
+  <div class="video-grid" id="myVideoGrid">
+    <div class="video-card"><img src="https://picsum.photos/300/500?1"><div class="view-badge">👁️ 1.2K</div></div>
+    <div class="video-card"><img src="https://picsum.photos/300/500?2"><div class="view-badge">👁️ 850</div></div>
+    <div class="video-card"><img src="https://picsum.photos/300/500?3"><div class="view-badge">👁️ 2.3K</div></div>
+  </div>
+
+  <!-- কে কে দেখছে -->
+  <div class="viewers-box">
+    <b>👀 যারা প্রোফাইল দেখছে</b>
+    <div id="viewersList">
+      <div class="viewer-row"><img src="https://i.pravatar.cc/100?img=32"><div><b>রাহিম</b><div style="font-size:12px;color:#888">2 মিনিট আগে দেখছে</div></div></div>
+      <div class="viewer-row"><img src="https://i.pravatar.cc/100?img=45"><div><b>করিম</b><div style="font-size:12px;color:#888">10 মিনিট আগে দেখছে</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit পপ-আপ -->
+<div id="newEditBox" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:white;width:90%;max-width:350px;padding:20px;border-radius:20px">
+    <h3 style="text-align:center">Edit Profile</h3>
+    <label>নাম</label>
+    <input id="editNameInput" value="সাব্বির আহমদ" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:5px 0 10px">
+    <label>প্রোফাইল ফটো</label>
+    <input type="file" id="editPhotoInput" accept="image/*" style="width:100%;margin:5px 0 15px">
+    <button onclick="saveNewProfile()" style="width:100%;background:#6a00ff;color:white;border:none;padding:12px;border-radius:12px;font-weight:bold">Save</button>
+    <button onclick="document.getElementById('newEditBox').style.display='none'" style="width:100%;background:#f1f1f1;border:none;padding:10px;border-radius:12px;margin-top:8px">Cancel</button>
+  </div>
+</div>
+
+<script>
+// Gmail থেকে নাম বের করা
+function nameFromEmail(email){
+  let namePart = email.split('@')[0].replace(/[0-9]/g,''); // sabbirahmed
+  // sabbirahmed -> Sabbir Ahmed
+  if(namePart.includes('sabbirahmed')) return 'সাব্বির আহমদ';
+  return namePart;
+}
+// পেজ খুললে Gmail থেকে নাম বসাও
+let userEmail = 'sabbirahmedss22gh@gmail.com';
+document.getElementById('displayName').innerText = nameFromEmail(userEmail);
+document.getElementById('displayEmail').innerText = userEmail;
+
+function openNewEdit(){
+  document.getElementById('newEditBox').style.display='flex';
+  document.getElementById('editNameInput').value = document.getElementById('displayName').innerText;
+}
+function saveNewProfile(){
+  let newName = document.getElementById('editNameInput').value;
+  document.getElementById('displayName').innerText = newName;
+  let file = document.getElementById('editPhotoInput').files[0];
+  if(file){
+    let reader = new FileReader();
+    reader.onload = function(e){ document.getElementById('myProfilePic').src = e.target.result; }
+    reader.readAsDataURL(file);
+  }
+  document.getElementById('newEditBox').style.display='none';
+  alert('Profile Saved! ✅');
+}
+</script>
 </body>
 </html>
