@@ -1377,5 +1377,61 @@ t.remove();
 }, true);
 console.log("NOOR EMERGENCY ON ✅");
  </script>
+  <script>
+// EDIT PROFILE - আসল কাজ
+document.addEventListener('click', function(e){
+  let t = (e.target.innerText || '') + ' ' + (e.target.parentElement ? e.target.parentElement.innerText : '');
+  if(t.includes('Edit Profile')){
+
+    // আগের পপ-আপ থাকলে ডিলিট
+    let old = document.getElementById('editBox');
+    if(old) old.remove();
+
+    let div = document.createElement('div');
+    div.id = 'editBox';
+    div.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;';
+    div.innerHTML = `
+      <div style="background:white;width:90%;max-width:400px;padding:20px;border-radius:20px;text-align:center;">
+        <h3 style="color:#6a00ff;">Edit Profile</h3>
+        <img id="prevPhoto" src="https://via.placeholder.com/100" style="width:90px;height:90px;border-radius:50%;object-fit:cover;"><br>
+        <input type="file" id="photoInput" accept="image/*" style="margin:10px 0;"><br>
+        <input id="editName" value="Noor User" placeholder="Your Name" style="width:95%;padding:12px;border-radius:15px;border:1px solid #ddd;margin:5px 0;">
+        <input id="editBio" value="Your Digital Identity" placeholder="Bio" style="width:95%;padding:12px;border-radius:15px;border:1px solid #ddd;margin:5px 0;">
+        <input id="editEmail" value="sabbirahmedsn12@gmail.com" placeholder="Email" style="width:95%;padding:12px;border-radius:15px;border:1px solid #ddd;margin:5px 0;">
+        <button id="saveBtn" style="width:100%;padding:13px;border:none;border-radius:20px;background:#6a00ff;color:white;font-weight:bold;margin-top:10px;">Save Changes</button>
+        <button id="closeBtn" style="width:100%;padding:12px;border:none;background:none;color:#999;margin-top:5px;">Cancel</button>
+      </div>
+    `;
+    document.body.appendChild(div);
+
+    // ছবি দেখানো
+    document.getElementById('photoInput').onchange = function(ev){
+      let f = ev.target.files[0];
+      if(f) document.getElementById('prevPhoto').src = URL.createObjectURL(f);
+    };
+    // Save চাপ দিলে নাম বদলাইবো
+    document.getElementById('saveBtn').onclick = function(){
+      let n = document.getElementById('editName').value;
+      let b = document.getElementById('editBio').value;
+      let img = document.getElementById('prevPhoto').src;
+      localStorage.setItem('noorName', n);
+      localStorage.setItem('noorBio', b);
+      localStorage.setItem('noorPhoto', img);
+      alert('Profile Saved! ' + n);
+      div.remove();
+      location.reload();
+    };
+    document.getElementById('closeBtn').onclick = function(){ div.remove(); };
+  }
+});
+
+// পেইজ খুললে আগের Save করা নাম দেখাইবো
+window.addEventListener('load', function(){
+  let n = localStorage.getItem('noorName');
+  if(n){
+    document.body.innerHTML = document.body.innerHTML.replaceAll('Noor User', n);
+  }
+});
+  </script>
 </body>
 </html>
