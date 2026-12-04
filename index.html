@@ -1521,5 +1521,34 @@ if(card && !document.getElementById('closeCard')){
   card.appendChild(x);
 }
   </script>
+  <script>
+// ===== আগের সব Alert একদম বন্ধ =====
+
+// 1. ব্রাউজারের পুরান Alert একদম বন্ধ
+window.alert = function(){ 
+  console.log('পুরান Alert আটকানো হইছে');
+  return; 
+};
+
+// 2. স্ক্রিনে থাকা সব Alert বক্স ডিলিট
+function killOldAlerts(){
+  document.querySelectorAll('#myAlertBox, [id*="Alert"], [id*="alert"], [class*="alert"]').forEach(e=>{
+    // নতুনটা বাদে সব ডিলিট - নতুনটা আমরা পরে বানাইমু
+    if(e.id !== 'newAlertBox') e.remove();
+  });
+  // স্ক্রল আবার চালু
+  document.body.style.overflow = 'auto';
+}
+killOldAlerts();
+setTimeout(killOldAlerts, 300);
+setTimeout(killOldAlerts, 1000);
+
+// 3. এখন থেকে কেউ Alert দেখাইতে চাইলে আইতো না
+// confirm আর prompt ও বন্ধ
+window.confirm = function(){ return true; };
+window.prompt = function(){ return null; };
+
+console.log('ভাই, আগের সব Alert বন্ধ!');
+  </script>
 </body>
 </html>
